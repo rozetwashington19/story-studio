@@ -19,13 +19,13 @@ with two options (A red / B green) + "FOLLOW FOR PART 2".
 
 **Owner override (2026-11-26, today only):** no Fog part today. The 11:40 AM midday run makes a regular standalone episode (even if the Part 3 vote result is filled in), and the 3:20 PM evening run makes a second standalone as usual — two standalones are allowed on 2026-11-26 only. Part 4 waits for the owner's Part 3 vote result: once it is reported (on a later day), the first run after that builds Part 4 under the normal rules — until then, standalones only.
 
-Status: ACTIVE — next: Part 4 (locked until the owner reports the Part 3 vote). Daily schedule while the series runs: one Fog part (posted 4 PM ET) + one standalone (posted ~7:30 PM ET) — see the owner schedule at the top of RUNBOOK.md.
+Status: ACTIVE — next: Part 4 (unlocked: Part 3 vote = B, SAVE NELL FIRST — the next run builds it). Daily schedule while the series runs: one Fog part (posted 4 PM ET) + one standalone (posted ~7:30 PM ET) — see the owner schedule at the top of RUNBOOK.md.
 
 | part | episode | choice offered at the end (A / B) | vote result |
 |---|---|---|---|
 | 1 | 015 | A: STAY IN ABE'S TRUCK · B: RUN TO NELL | A: STAY IN ABE'S TRUCK (owner, 2026-11-24) |
 | 2 | 017 | A: CARRY MUSIC TO ABE · B: TAKE DOT'S BOAT | A: CARRY MUSIC TO ABE (owner, 2026-11-25) |
-| 3 | 019 | A: DRIVE TO THE TOWER · B: SAVE NELL FIRST | ? |
+| 3 | 019 | A: DRIVE TO THE TOWER · B: SAVE NELL FIRST | B: SAVE NELL FIRST (owner, 2026-11-28) |
 | 4 | — | (decided by the Part 4 run) | ? |
 | 5 | — | finale — no vote ("comment what you would have done") | — |
 
