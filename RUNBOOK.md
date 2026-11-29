@@ -3,6 +3,15 @@
 Goal: one new, original **2:00–2:10** vertical (1080×1920) 3D Roblox-style story short per day, in the
 "In this world…" format (or a cold open — see step 1). New premise, new characters every day. **Narration + small sound effects, no music.**
 
+**Owner request (2026-11-29) — "Moving forward let's also do some 'in this town' videos."** A third opener next to "In this world" and the cold open:
+`pick_mode.py` now rolls OPENER = `in-this-town` | `in-this-world` | `cold-open` (about a third each, never the one the previous episode used).
+- **in-this-town:** line 2 starts "In this town," + the rule (still ≤ 9 words after it, e.g. "In this town, nobody is allowed to whistle."). The rule belongs to ONE odd little town, not the whole world:
+  give the town a name and a look of its own (a welcome sign, a main street, a landmark the rule grew out of), let the narrator be a local or a newcomer who trips over the rule,
+  and use the fact that the rest of the world is normal (a visitor who doesn't know, a bus out of town, a town-line where the rule stops) for gags, stakes or the twist.
+  Small-town mysteries and "why does everyone here do that?" hooks suit it; it works for wild and heartfelt alike. All other rules are unchanged (hook first, story by ~10 s, 4 pauses, new sets, length).
+- Record it as `opener: in-this-town` on the `Mode:` line of notes.md (pick_mode reads it), and build the town as that episode's new environment (step 4d). Series parts keep SERIES.md's opener.
+- This overrides the "In this world" wording in the scheduled prompts and in step 2 below whenever the roll says so.
+
 **Owner feedback (2026-11-27) — "my videos' pacing is too slow compared to other videos in my niche… they don't always cover heartfelt stories. They make up
 random wacky scenarios with a fun hook." Owner chose: cut the pauses + get to the story faster + mostly wacky (voice speed and the 2:00–2:10 length stay as they are).
 This overrides the formula, pause counts, word counts and mode split wherever they appear below, and applies to THE FOG Parts 4–5 too:**
@@ -145,7 +154,7 @@ Read `KIT.md` (toolkit API) and skim `episodes/001-shadow/` (a complete worked e
   set it to `DONE (episode NNN)`. If no request is OPEN, continue with the random mode below.
 - **Read `episodes/PERFORMANCE.md`** (the owner's view counts). If it marks a WINNER, `pick_mode.py` may print `DOUBLE DOWN on winner NNN`:
   then copy that episode's mode, tone, pacing and story shape (read its script + notes for *why* it worked) with a brand-new premise, cast and sets.
-- **Roll the story mode:** `python3 tools/pick_mode.py` → `wild` (~85%) or `heartfelt` (~15%, owner 2026-11-27), the OPENER (`in-this-world` or `cold-open`) and the
+- **Roll the story mode:** `python3 tools/pick_mode.py` → `wild` (~85%) or `heartfelt` (~15%, owner 2026-11-27), the OPENER (`in-this-town`, `in-this-world` or `cold-open`) and the
   story ANGLE. Build the premise around the angle so consecutive episodes feel different (record `Angle:` in notes.md — the next runs avoid it).
   Variety check before writing: the premise must not share its core twist type, setting type or main gag with the last 3 episodes in INDEX.md,
   and it needs at least one genuinely surprising beat (a gag or reveal a viewer would not predict from the first 10 s).
@@ -175,7 +184,7 @@ Formula (120–130 s version — the full arc with room to breathe):
    fact, a number, a threat — never a greeting or setup); pick `hook(…, { at })` so frame 0 is already mid-action on the most striking image
    (a creature's face, the big reveal), never a wide establishing frame; line 2 (the rule) is ≤ 9 words and its shot is the most visual
    demonstration of the rule with motion in the first 10 frames. Lines 1–2 together should end by ~4 s.
-1. Opener per the rolled OPENER — `in-this-world`: line 2 "In this world," — line 3: the rule. `cold-open`: state the rule as a fact in one punchy
+1. Opener per the rolled OPENER — `in-this-town`: line 2 "In this town," + the rule of one named town (see the 2026-11-29 block at the top). `in-this-world`: line 2 "In this world," — line 3: the rule. `cold-open`: state the rule as a fact in one punchy
    line, no "In this world" (e.g. "Every morning, the creatures come."), then go on.
 2. One line explains how it works ("You see, …" or any natural phrasing).
 3. 3 quick gags showing the rule on side characters (teacher, parent, sibling, neighbor…), 2 lines each: setup + punchline.

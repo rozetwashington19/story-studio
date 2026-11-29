@@ -2,7 +2,7 @@
   python3 tools/pick_mode.py            -> prints MODE and, for wild episodes, two suggested worlds
 Modes: heartfelt (~15%) - emotional rule, everyday settings, tearjerker ending (like 001 Shadow, 002 Thank You)
        wild      (~85%) - fun high-concept rule with creatures/magic/sci-fi, themed world, funny twist ending
-Also rolls the OPENER: in-this-world (~50%) or cold-open (~50%).
+Also rolls the OPENER: in-this-town, in-this-world or cold-open (about a third each; never the one the last episode used).
 Worlds used by the last 3 episodes (INDEX.md 'mode' column, e.g. 'wild:space') are not suggested again.
 Also rolls the story ANGLE (owner request 2026-11-21, "try different ideas within the same niche"): the shape of the story, so
 consecutive episodes don't feel the same. Angles used in the last 3 episodes' notes.md ('Angle:' line) are not rolled again.
@@ -46,6 +46,11 @@ print("ANGLE:", angle, "—", ANGLES.get(angle, ''))
 if mode == "wild":
     pool = [w for w in WORLDS if w.split(" ")[0].lower() not in recent] or WORLDS
     print("SUGGESTED WORLDS (use one, mix with everyday sets, or ignore if the premise needs another):", ", ".join(random.sample(pool, 2)))
-opener = "in-this-world" if random.random() < 0.5 else "cold-open"   # owner 2026-11-18: not every episode starts with "In this world"
-print("OPENER:", opener, "(cold-open = state the rule directly, e.g. 'Every morning, the creatures come.')")
+# owner 2026-11-18: not every episode starts with "In this world"; owner 2026-11-29: "let's also do some 'in this town' videos" -> three-way roll.
+# An opener used by the last episode is not rolled again, so the three keep alternating.
+last = ''
+for f in sorted(glob.glob(os.path.join(ROOT, 'episodes/[0-9][0-9][0-9]-*/notes.md')))[-1:]:
+    m = re.search(r'opener:\s*(in-this-town|in-this-world|cold-open)', open(f).read()); last = m.group(1) if m else ''
+opener = random.choice([o for o in ("in-this-town", "in-this-world", "cold-open") if o != last])
+print("OPENER:", opener, "(in-this-town = line 2 starts 'In this town,' and the rule belongs to ONE named, odd little town; cold-open = state the rule directly, e.g. 'Every morning, the creatures come.')")
 print("Record it: notes.md 'Mode:' + 'Angle:' lines and the INDEX.md mode column (heartfelt | wild:<world>).")
