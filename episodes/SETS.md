@@ -30,6 +30,7 @@ copy of one with minor changes (same layout/silhouette, e.g. another identical h
 | 016 | clockLoft clockShop tickStreet roofscape testLot |
 | 017 | harborFront recordShop (series THE FOG Part 2; revisits truckCab from Part 1) |
 | 019 | fogBoardwalk towerControl hospitalStairs (series THE FOG Part 3; revisits truckCab) |
+| 027 | fogBridge (suspension bridge to the mainland before dawn: stalled cars with open doors, towers, cables, lamps) hospitalLobby (Mainland General ER lobby: sliding glass entrance + canopy, reception, chairs, vending, lift) liftHall (lift car + top-floor children's-ward hall with the ROOF GARDEN door) roofGarden (pergola + string lights, bench, planters, glass rail, TOWN SIREN pole + call box, fog sea, tower across the bay) + the forecourt seen straight down (one shot) (series THE FOG Part 4; revisits truckCab) |
 | 018 | sugarStreet (gingerbread village, all times of day + the lifted roof deck) gingerParlor giantKitchen |
 | 020 | pennyMesa (desert adobe wishing-well plaza, day/sunset/night) wellShaft (inside the well) tessRoom (attic bedroom with a round window) |
 | 021 | lostHall (station lost-property office, evening + morning) grandStation (platform under an iron-and-glass roof with the Night Train; sunset / day / dusk) trainCab (inside the loco cab) letterCar (mail car full of letters) |

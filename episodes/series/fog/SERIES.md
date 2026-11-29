@@ -19,14 +19,14 @@ with two options (A red / B green) + "FOLLOW FOR PART 2".
 
 **Owner override (2026-11-26, today only):** no Fog part today. The 11:40 AM midday run makes a regular standalone episode (even if the Part 3 vote result is filled in), and the 3:20 PM evening run makes a second standalone as usual — two standalones are allowed on 2026-11-26 only. Part 4 waits for the owner's Part 3 vote result: once it is reported (on a later day), the first run after that builds Part 4 under the normal rules — until then, standalones only.
 
-Status: ACTIVE — next: Part 4 (unlocked: Part 3 vote = B, SAVE NELL FIRST — the next run builds it). Daily schedule while the series runs: one Fog part (posted 4 PM ET) + one standalone (posted ~7:30 PM ET) — see the owner schedule at the top of RUNBOOK.md.
+Status: ACTIVE — next: Part 5, the finale (locked until the owner reports the Part 4 vote). Daily schedule while the series runs: one Fog part (posted 4 PM ET) + one standalone (posted ~7:30 PM ET) — see the owner schedule at the top of RUNBOOK.md.
 
 | part | episode | choice offered at the end (A / B) | vote result |
 |---|---|---|---|
 | 1 | 015 | A: STAY IN ABE'S TRUCK · B: RUN TO NELL | A: STAY IN ABE'S TRUCK (owner, 2026-11-24) |
 | 2 | 017 | A: CARRY MUSIC TO ABE · B: TAKE DOT'S BOAT | A: CARRY MUSIC TO ABE (owner, 2026-11-25) |
 | 3 | 019 | A: DRIVE TO THE TOWER · B: SAVE NELL FIRST | B: SAVE NELL FIRST (owner, 2026-11-28) |
-| 4 | — | (decided by the Part 4 run) | ? |
+| 4 | 027 | A: SHUT DOWN THE TOWER · B: SING THROUGH SIRENS | ? |
 | 5 | — | finale — no vote ("comment what you would have done") | — |
 
 **Owner 2026-11-27 — faster pacing for Parts 4–5:** at most 4 `[pause]`s per part, straight into action after the one-line vote recap, something new on every line (see the 2026-11-27 block at the top of RUNBOOK.md).
@@ -112,3 +112,13 @@ the door. Do you STAY IN ABE'S TRUCK, or RUN TO NELL? Follow for part two.
 - NELL + PIP: top-floor stairwell of Mainland General, fog climbing the steps, "Top floor. One door left. Where are you?"
 - Options: A: DRIVE TO THE TOWER (Abe shuts the transmitter down — ends it for everyone, but Nell has one door) · B: SAVE NELL FIRST (cross the bridge to the hospital with the music; the tower keeps humming).
 - Sets: fogBoardwalk, towerControl, hospitalStairs (engine/sets_fog.js). Part 4 may revisit ONE series location (e.g. towerControl in the present, fogged).
+
+## Part 4 as made (episode 027, 2026-11-29) — continuity for Part 5 (the finale)
+- Vote B (save Nell first). 5:55 → ~6:02. Abe drove the truck over the bridge (stalled cars, fogged drivers); the record player's crank snapped off — it can never be wound again — and the song ran out in the hospital lift.
+- The WHY (told by Abe on the bridge): "My tower hums one note. Too low to hear. The fog carries it. The note empties you out. A song fills you back up." Shown: a human voice works as well as a record.
+- On the top floor the fog took YOUR memory for a minute ("You came up here for someone… someone with a name"); Biscuit dragged you by the sleeve to the ROOF GARDEN door ("Dogs don't forget").
+- PIP kept the roof garden clear all night by humming Abe's jingle (Nell told her to keep singing, held the door, and "forgot the words"). NELL was grey and did not know you ("Do I know you?"); you, Pip and Biscuit hummed/howled her back ("You're off key.").
+- Where everyone is: YOU + BISCUIT + NELL (herself again) + PIP on Mainland General's roof garden at first light; ABE in the truck under the EMERGENCY canopy six floors down, two minutes of jingle nearly gone; DOT grey in her doorway; the nurse in the lobby (woke for two seconds as the music passed) and everyone else still fogged; the tower still humming, red light blinking across the bay.
+- New: the TOWN SIREN stands on that roof — a yellow three-horn pole with a red TOWN ALERT call box: "One microphone. Every street in Harbor Point." Your phone and the record player are dead.
+- Options: A: SHUT DOWN THE TOWER (down to Abe, drive up Kessler Hill, only voices to keep the fog off — "Only I can shut it down") · B: SING THROUGH SIRENS (Pip's song through every siren pole; the whole town wakes and sings over the note).
+- Sets: fogBridge, hospitalLobby, liftHall, roofGarden (engine/sets_fog.js) + stalledCar, wheelchair. The finale may revisit ONE series location (e.g. towerControl in the present, or harborStreet waking up).

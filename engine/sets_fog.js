@@ -91,7 +91,7 @@ export function fogBank(S, { n = 360, area = [-60, 60, -30, 20], y = [0.5, 9], s
 export function fogWisp(S, n = 10, col = 0xc8d2de, size = 2.2, seed = 3) { return fogBank(S, { n, area: [-1, 1, -1, 1], y: [0.2, 1.4], size: [size * 0.6, size], col, opacity: 0.6, seed }); }
 export function fogTouch(A, k) {
   A.root.traverse(m => { if (!m.isMesh || !m.material || !m.material.color) return;
-    if (!m.userData.fogOrig) { m.material = m.material.clone(); m.userData.fogOrig = m.material.color.clone(); }
+    if (!m.userData.fogOrig) { m.material = m.material.clone(); m.userData.fogOrig = m.material.color.clone(); if (A.faceMat && m === A.headMesh) A.faceMat = m.material; }   // keep setFace()/blinks working on the cloned head material (fixed in Part 4)
     m.material.color.copy(m.userData.fogOrig).lerp(new THREE.Color(0x9aa6b8), k * 0.55); });
 }
 
@@ -840,5 +840,282 @@ export function hospitalStairs(S) {
   const env = { fog, door };
   env.update = (t, { level = 6 } = {}) => { const zf = 7.5 - level; fog.update(t, (x, z) => sm(zf - 1, zf + 1.5, z)); fog.children.forEach(s => { const top = Math.max(0, Math.min(7.2, 0.6 * (8 - s.position.z))); s.position.y += top; });
     const fl = Math.sin(t * 31) > 0.85 || Math.sin(t * 7.3) > 0.97 ? 0.25 : 1; tl.intensity = 14 * fl; tube.material.emissiveIntensity = 1.4 * fl; };
+  return env;
+}
+
+// ================= Part 4 (episode 027): the bridge, Mainland General's lobby, the lift + the top-floor hall, the roof garden =================
+//   stalledCar(S, [x, z], { col, ry, door, name })  a car left in the road, faces +x: headlights on (glow + faint beam), driver's door (the +z side) open by `door` (0..1).
+//   wheelchair(S, [x, z], ry)  seat top 1.7 (sitOn(A, 1.7) at the same spot, whitelist 'wheelchair').
+//   fogBridge(S, { cars })  the long bridge to the mainland, before dawn: deck along x (road z -7.6..7.6, walkways to z ±11, rails z ±10.9), suspension towers at x ±48 (legs z ±12.4, 52 tall),
+//       main cables + hangers, 4 lit lamps (x -36/-12/12/36), stalled cars at BRIDGE.cars ([x, z, ry, col]), the mainland + hospital glow at +x, Kessler Hill + the tower's red light at -x,
+//       env.truck (iceTruck — place/drive it yourself), env.follow(x) (moon shadow box), env.update(t, { cx, cz, r, cam, cr, k, jingle }) clear ring round (cx, cz) ∩ pocket round the camera (pass cam AFTER camPath).
+//   hospitalLobby(S)  ER lobby (walls x ±14, back z -10, ceiling 11, front z 17 — camera z ≤ 16): glass sliding entrance in the back wall x -10..-2 (env.doors.open(k)), outside = canopy + the truck (env.truck at (-6, 0, -17.5));
+//       reception desk x 3..11, z -7.6..-5.6 (top 3.2) under the MAINLAND GENERAL sign, chairs along the left wall (x -12.4, seat top 1.7, z -3..5), lift in the right wall x 14, z 0..4 (env.lift.open(k), env.lift.floor(txt)),
+//       vending machine (12.6, -7.6), wall clock, plants, wet-floor sign, ceiling panels (one flickers), red beacon; env.update(t, { cx, cz, r, cam, cr, k, jingle }) waist-deep fog with a clear ring round the music.
+//   liftHall(S)  the lift car (x ±3.5, z 12.3..19.5, doors at z 12.15: env.lift.open(k), env.lift.floor(txt) display on the back wall, env.carL) + the top-floor children's ward hall
+//       (walls x ±5.5, z -16..12, ceiling 9): balloon mural, room doors, gurney (3.7, -6), linen cart (-4, 4), the ROOF GARDEN door in the end wall z -16 (x ±1.9; env.door.open(k), env.doorGlow(k));
+//       env.update(t, { cam, cr, k, cx, cz, r, inCar }) fog (k = density; inCar = how much has poured into the lift).
+//   roofGarden(S)  Mainland General's roof garden at first light: deck x ±14, z -12..10; stair hut on the left (wall x -14, door z ±1.7, env.door.open(k)); pergola (posts x ±4.2, z -7.4 / -1.2) + string lights over the bench (seat top 1.7 at (0, -4.6), sit at z -4.2);
+//       glass rail z -12 and x 14; planters, potted tree, fountain, handprint banner; the TOWN SIREN pole at (12.6, -10.8) (yellow horn y ≈ 12.5 `env.horn`, red call box at y 3.6 `env.box.open(k)` with the microphone `env.mic`);
+//       beyond: the fog sea, the bay, Kessler Hill + tower red light at (-70, ·, -200). env.update(t, { cx, cz, r, cam, cr, k, sea }).
+export const BRIDGE = { cars: [[-16, 4.6, 12, 0x3a6a9a], [1, -4.8, -9, 0xb8b8c0], [15, 4.9, 24, 0x9a3a2a], [30, -4.2, 4, 0x2a5a4a], [46, 4.4, -16, 0xd8c84a], [-34, -4.6, -6, 0x6a4a8a]] };
+export function stalledCar(S, [x, z], { col = 0x3a6a9a, ry = 0, door = 1, name = 'car' } = {}) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry * D; S.add(g); const paint = M(col, { roughness: 0.35, metalness: 0.3 }), dark = M(0x15171c), chrome = M(0xc8ccd2, { metalness: 0.8, roughness: 0.3 });
+  solidify(put(g, mesh(rb(7.6, 1.5, 3.5, 0.35), paint), [0, 1.45, 0]), name); put(g, mesh(rb(4.0, 1.5, 3.2, 0.4), paint), [-0.5, 2.8, 0]);
+  put(g, mesh(rb(3.5, 1.0, 3.26, 0.2), basic(0x1a2a3a)), [-0.5, 2.82, 0]); put(g, mesh(rb(4.06, 0.3, 3.1, 0.1), paint), [-0.5, 3.5, 0]); put(g, mesh(rb(0.26, 1.2, 3.3, 0.1), paint), [-0.5, 2.8, 0]);
+  for (const sx of [-2.4, 2.4]) for (const sz of [-1.6, 1.6]) { put(g, mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.5, 16), dark), [sx, 0.75, sz], [Math.PI / 2, 0, 0]); put(g, mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.54, 10), chrome), [sx, 0.75, sz], [Math.PI / 2, 0, 0]); }
+  for (const sx of [-1, 1]) put(g, mesh(rb(0.3, 0.4, 3.6, 0.1), chrome), [sx * 3.85, 0.95, 0]);
+  for (const sz of [-1.2, 1.2]) { put(g, mesh(new THREE.CircleGeometry(0.34, 14), glow(0xfff0c8, 2.4), false), [3.82, 1.6, sz], [0, Math.PI / 2, 0]); put(g, mesh(new THREE.PlaneGeometry(0.5, 0.26), glow(0xff3a2a, 1.6), false), [-3.82, 1.7, sz], [0, -Math.PI / 2, 0]); }
+  const beam = put(g, new THREE.Mesh(new THREE.ConeGeometry(2.6, 12, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })), [9.8, 1.5, 0], [0, 0, Math.PI / 2]);
+  const hinge = new THREE.Group(); hinge.position.set(0.95, 1.5, 1.78); g.add(hinge); put(hinge, mesh(rb(1.8, 1.4, 0.16, 0.06), paint), [-0.9, 0, 0]); put(hinge, mesh(rb(1.5, 0.9, 0.1, 0.05), basic(0x1a2a3a)), [-0.9, 1.15, 0]); hinge.rotation.y = door * 1.05;
+  g.beam = beam; g.hinge = hinge; return g;
+}
+export function wheelchair(S, [x, z], ry = 0) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry * D; S.add(g); const fr = M(0x8a9098, { metalness: 0.7, roughness: 0.3 }), pad = M(0x2a4a7a, { roughness: 0.7 });
+  solidify(put(g, mesh(rb(2.3, 0.3, 2.0, 0.1), pad), [0, 1.55, 0]), 'wheelchair'); put(g, mesh(rb(2.3, 2.2, 0.25, 0.1), pad), [0, 2.9, -1.05]);
+  for (const sx of [-1, 1]) { put(g, mesh(new THREE.TorusGeometry(1.15, 0.1, 8, 22), M(0x1a1a1e)), [sx * 1.3, 1.25, -0.5], [0, Math.PI / 2, 0]); put(g, mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 8), fr), [sx * 1.3, 1.25, -0.5], [0, 0, Math.PI / 2]);
+    put(g, mesh(new THREE.TorusGeometry(0.35, 0.09, 6, 14), M(0x1a1a1e)), [sx * 1.1, 0.45, 1.2], [0, Math.PI / 2, 0]); put(g, mesh(new THREE.BoxGeometry(0.12, 0.12, 2.0), fr), [sx * 1.2, 2.3, -0.1]); put(g, mesh(new THREE.BoxGeometry(0.1, 1.2, 0.1), fr), [sx * 1.1, 1.0, 1.1]);
+    put(g, mesh(new THREE.BoxGeometry(0.1, 0.1, 0.9), fr), [sx * 1.15, 4.0, -1.45]); put(g, mesh(rb(0.8, 0.08, 0.6, 0.03), fr), [sx * 0.55, 0.35, 1.6]); }
+  return g; }
+const litWinTex = (seed = 3, lit = 0.35) => once('lw' + seed + lit, () => ctex(256, 512, (c, w, h) => { const R = rng(seed); c.fillStyle = '#0e141e'; c.fillRect(0, 0, w, h);
+  for (let y = 12; y < h - 10; y += 30) for (let x = 10; x < w - 10; x += 26) { c.fillStyle = R() < lit ? (R() < 0.5 ? '#ffd890' : '#bfe0ff') : '#1a2230'; c.fillRect(x, y, 16, 18); } }));
+const plateTex = (col = '#3a5a78') => once('plate' + col, () => ctex(256, 256, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); noiseFill(c, w, h, 0.07, 1800);
+  c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(0, 0, w, 5); c.fillRect(0, 0, 5, h); c.fillStyle = 'rgba(255,255,255,0.16)'; for (let y = 20; y < h; y += 40) for (const x of [16, w - 16]) { c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); } }));
+const camMask = (o, soft = 3) => { const { cx = 0, cz = 0, r = 0, cam, cr = 7, k = 1 } = o; const a = r > 0 ? fogRing(cx, cz, r, soft) : () => 1, b = cam ? fogRing(cam.position.x, cam.position.z, cr, 4) : () => 1; return (x, z) => Math.min(a(x, z), b(x, z)) * k; };
+function farHill(S, [x, y, z], s = 1) { const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s); S.add(g); const m = basic(0x121a26, { fog: false });
+  put(g, new THREE.Mesh(new THREE.ConeGeometry(70, 46, 7), m), [0, 23, 0]); put(g, new THREE.Mesh(new THREE.ConeGeometry(50, 30, 6), m), [60, 15, 10]);
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(g, new THREE.Mesh(new THREE.BoxGeometry(0.7, 40, 0.7), basic(0x1e2634, { fog: false })), [dx * 2.4, 64, dz * 2.4], [dz * 0.06, 0, -dx * 0.06]);
+  for (let i = 0; i < 5; i++) put(g, new THREE.Mesh(new THREE.BoxGeometry(5.6 - i * 0.9, 0.5, 5.6 - i * 0.9), basic(0x1e2634, { fog: false })), [0, 48 + i * 7.5, 0]);
+  const red = put(g, new THREE.Mesh(new THREE.SphereGeometry(2.4, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff2a2a, fog: false, toneMapped: false })), [0, 86, 0]);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex(), color: 0xff3a2a, transparent: true, opacity: 0.5, depthWrite: false, fog: false })); halo.scale.set(26, 22, 1); halo.position.set(0, 86, 0); g.add(halo);
+  g.blink = (t) => { const b = Math.max(0, Math.sin(t * 3)); red.visible = Math.sin(t * 3) > -0.4; red.scale.setScalar(1 + b * 0.3); halo.material.opacity = 0.15 + b * 0.45; }; return g; }
+
+export function fogBridge(S, { cars = BRIDGE.cars } = {}) {
+  S.background = new THREE.Color(0x0c121c); S.fog = new THREE.Fog(0x74808f, 40, 200); clouds(S, { night: true }); S.userData.look = 'night'; const env = {};
+  box(S, [460, 1.2, 17], [0, -0.6, 0], tmat(T.asphalt(), 70, 3, { roughness: 0.7 }), { r: 0, cast: false, solid: false, name: 'deck' });
+  for (let x = -220; x < 220; x += 8) put(S, mesh(new THREE.BoxGeometry(3.4, 0.03, 0.28), basic(0xa89a4a), false), [x, 0.02, 0]);
+  const railM = tmat(plateTex(), 1, 1, { metalness: 0.4, roughness: 0.5 }), steel = tmat(plateTex(), 1, 8, { metalness: 0.35, roughness: 0.55 });
+  const posts = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 2.0, 0.22), railM, 232), hang = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 6), M(0x8a96a4, { metalness: 0.6 }), 232); S.add(posts, hang); const mt = new THREE.Matrix4(); let pi = 0, hi = 0;
+  const cableY = (x) => { const a = Math.abs(x); return a <= 48 ? 7 + 45 * (a / 48) ** 2 : Math.max(3, 52 - (a - 48) * 0.6); };
+  for (const sz of [-1, 1]) { put(S, mesh(new THREE.BoxGeometry(460, 0.03, 0.22), basic(0x9a9ea2), false), [0, 0.02, sz * 7.6]);
+    box(S, [460, 0.6, 3.2], [0, 0.3, sz * 9.6], tmat(T.concrete(0x8a8e92), 90, 1), { r: 0, cast: false, name: 'walkway' }); box(S, [460, 1.8, 0.9], [0, -0.5, sz * 12.3], railM, { r: 0, cast: false, solid: false });
+    put(S, mesh(new THREE.BoxGeometry(460, 0.22, 0.22), railM), [0, 2.5, sz * 10.9]); put(S, mesh(new THREE.BoxGeometry(460, 0.14, 0.14), railM), [0, 1.6, sz * 10.9]);
+    for (let x = -230; x < 230; x += 4) { if (pi < 232) { mt.makeTranslation(x, 1.5, sz * 10.9); posts.setMatrixAt(pi++, mt); } }
+    for (let x = -112; x <= 112; x += 4) { if (hi < 232 && Math.abs(Math.abs(x) - 48) > 2) { const y = cableY(x); mt.makeScale(1, y - 0.4, 1); mt.setPosition(x, (y + 0.4) / 2, sz * 12.4); hang.setMatrixAt(hi++, mt); } }
+    const pts = []; for (let x = -130; x <= 130; x += 6) pts.push(new THREE.Vector3(x, cableY(x), sz * 12.4)); S.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, 0.38, 8), M(0x9aa6b4, { metalness: 0.6, roughness: 0.4 }), false));
+    for (const tx of [-48, 48]) box(S, [3.2, 64, 2.8], [tx, 21, sz * 12.4], steel, { r: 0.1, name: 'bridge tower' }); }
+  posts.count = pi; hang.count = hi; posts.instanceMatrix.needsUpdate = true; hang.instanceMatrix.needsUpdate = true;
+  for (const tx of [-48, 48]) { for (const y of [15, 33, 51]) box(S, [2.6, 2.6, 24.8], [tx, y, 0], railM, { r: 0.1, solid: false });
+    for (const sz of [-1, 1]) put(S, new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3a2a, fog: false, toneMapped: false })), [tx, 53.6, sz * 12.4]); }
+  env.lamps = [[-36, 1], [-12, -1], [12, 1], [36, -1]].map(([x, sz]) => { const l = lampPost(S, [x, sz * 8.9], { col: 0xffc070, i: 26 }); if (sz > 0) l.rotation.y = Math.PI / 2; else l.rotation.y = -Math.PI / 2; return l; });
+  const farL = new THREE.InstancedMesh(new THREE.SphereGeometry(0.4, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc070, toneMapped: false }), 24); let fi = 0; for (let x = -204; x <= 204; x += 24) { if (Math.abs(x) < 40) continue; mt.makeTranslation(x, 8.3, (Math.round(x / 24) % 2 ? 1 : -1) * 8.4); farL.setMatrixAt(fi++, mt); } farL.count = fi; S.add(farL);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(1200, 900), M(0x0a121c, { roughness: 0.35, metalness: 0.5 })); water.rotation.x = -Math.PI / 2; water.position.y = -40; S.add(water);
+  // the mainland + the hospital at +x, Kessler Hill + tower at -x
+  const land = basic(0x101824, { fog: false }); put(S, new THREE.Mesh(new THREE.BoxGeometry(60, 30, 500), land), [262, -24, 0]);
+  const hosp = put(S, new THREE.Mesh(new THREE.BoxGeometry(4, 46, 40), basic(0xffffff, { map: litWinTex(5, 0.4), fog: false })), [229, 14, -34]); put(S, new THREE.Mesh(new THREE.BoxGeometry(40, 46, 40), land), [250, 14, -34]);
+  put(S, new THREE.Mesh(new THREE.PlaneGeometry(9, 9), basic(0xff3a3a, { map: ctex(64, 64, (c) => { c.fillStyle = '#fff'; c.fillRect(24, 6, 16, 52); c.fillRect(6, 24, 52, 16); }), transparent: true, fog: false, toneMapped: false })), [226.5, 30, -34], [0, -Math.PI / 2, 0]);
+  for (let i = 0; i < 7; i++) put(S, new THREE.Mesh(new THREE.BoxGeometry(4, 14 + (i * 7) % 16, 22), basic(0xffffff, { map: litWinTex(8 + i, 0.2), fog: false })), [232, 2 + ((i * 7) % 16) / 2, 30 + i * 28 - (i > 2 ? 170 : 0)]);
+  env.hill = farHill(S, [-250, -30, -70], 1.1);
+  const seaA = fogBank(S, { n: 70, area: [-150, 150, -90, -22], y: [-22, -4], size: [22, 40], col: 0xaab6c6, opacity: 0.5, seed: 62 }), seaB = fogBank(S, { n: 50, area: [-150, 150, 22, 70], y: [-22, -6], size: [22, 40], col: 0xaab6c6, opacity: 0.5, seed: 63 });
+  S.add(new THREE.HemisphereLight(0x7a8cae, 0x1a1c22, 0.75));
+  const moon = new THREE.DirectionalLight(0xa8bce0, 1.1); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); Object.assign(moon.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, far: 160 }); moon.shadow.bias = -0.002; S.add(moon, moon.target);
+  env.follow = (x) => { moon.position.set(x - 24, 46, 30); moon.target.position.set(x, 0, 0); moon.target.updateMatrixWorld(); }; env.follow(0);
+  env.cars = cars.map(([x, z, ry, col], i) => stalledCar(S, [x, z], { col, ry, name: 'car' + i }));
+  env.truck = iceTruck(S); env.truck.position.set(0, 0, 0);
+  const fog = fogBank(S, { n: 420, area: [-90, 90, -13, 13], y: [0, 11], size: [6, 12], col: 0xc0cad8, opacity: 0.5, seed: 61 }); env.fog = fog;
+  env.update = (t, o = {}) => { fog.update(t, camMask({ r: 9, cr: 8, ...o }, 5), { drift: [0.3, 0] }); seaA.update(t); seaB.update(t); env.hill.blink(t); env.truck.update(t, { jingle: o.jingle || 0 }); };
+  return env;
+}
+
+export function hospitalLobby(S) {
+  S.background = new THREE.Color(0x0c1016); S.fog = new THREE.Fog(0x5a6878, 34, 90); S.userData.look = 'night'; const env = {};
+  const floorT = ctex(512, 512, (c, w, h) => { c.fillStyle = '#c8d0cc'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 128) { c.fillStyle = (x + y) / 128 % 2 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)'; c.fillRect(x + 2, y + 2, 124, 124); } noiseFill(c, w, h, 0.05, 2500); }, [1, 1]);
+  box(S, [28.8, 0.3, 28], [0, -0.15, 3.5], tmat(floorT, 7, 7, { roughness: 0.22, metalness: 0.1 }), { r: 0, cast: false, solid: false, name: 'floor' });
+  put(S, mesh(new THREE.PlaneGeometry(1.1, 12), basic(0x3a7ac8), false), [-6, 0.02, -4], [-Math.PI / 2, 0, 0]); put(S, mesh(new THREE.PlaneGeometry(20, 1.1), basic(0x3a7ac8), false), [3.45, 0.02, 2], [-Math.PI / 2, 0, 0]);
+  const wl = ctex(256, 256, (c, w, h) => { c.fillStyle = '#dfe4dc'; c.fillRect(0, 0, w, h); c.fillStyle = '#7fb0b4'; c.fillRect(0, h * 0.66, w, h * 0.34); c.fillStyle = '#e8ecea'; c.fillRect(0, h * 0.63, w, 8); noiseFill(c, w, h, 0.05, 1800); }, [1, 1]);
+  const wallM = (rx) => tmat(wl, rx, 1);
+  box(S, [0.4, 11, 28], [-14.2, 5.5, 3.5], wallM(5), { r: 0, cast: false, name: 'left wall' }); box(S, [28.8, 0.4, 28], [0, 11.2, 3.5], M(0xd8dcd8), { r: 0, cast: false, solid: false }); box(S, [28.8, 11, 0.4], [0, 5.5, 17.6], wallM(5), { r: 0, cast: false, solid: false });
+  // right wall with the lift opening z 0..4
+  box(S, [0.4, 11, 10], [14.2, 5.5, -5], wallM(2), { r: 0, cast: false, name: 'right wall' }); box(S, [0.4, 11, 13.6], [14.2, 5.5, 10.8], wallM(2.5), { r: 0, cast: false, name: 'right wall' }); box(S, [0.4, 3.4, 4], [14.2, 9.3, 2], wallM(1), { r: 0, cast: false, solid: false });
+  // back wall with the entrance x -10..-2 (h 7.6)
+  box(S, [4.2, 11, 0.4], [-12.1, 5.5, -10.2], wallM(1), { r: 0, cast: false, name: 'back wall' }); box(S, [16.2, 11, 0.4], [6.1, 5.5, -10.2], wallM(3), { r: 0, cast: false, name: 'back wall' }); box(S, [8, 3.4, 0.4], [-6, 9.3, -10.2], wallM(1.5), { r: 0, cast: false, solid: false });
+  const frame = M(0x8a9098, { metalness: 0.7, roughness: 0.3 }), glassM = std({ color: 0x9ac8d8, transparent: true, opacity: 0.14, roughness: 0.03, metalness: 0.2 });
+  for (const x of [-10, -2]) put(S, mesh(new THREE.BoxGeometry(0.3, 7.6, 0.5), frame), [x, 3.8, -10.2]); put(S, mesh(new THREE.BoxGeometry(8.3, 0.4, 0.5), frame), [-6, 7.6, -10.2]);
+  const leaf = (x0) => { const g = new THREE.Group(); g.position.set(x0, 0, -10.2); S.add(g); put(g, new THREE.Mesh(new THREE.PlaneGeometry(1.9, 7.2), glassM), [0, 3.7, 0]); for (const sx of [-1, 1]) put(g, mesh(new THREE.BoxGeometry(0.14, 7.3, 0.16), frame), [sx * 0.95, 3.7, 0]); put(g, mesh(new THREE.BoxGeometry(1.9, 0.14, 0.16), frame), [0, 0.1, 0]); put(g, mesh(new THREE.BoxGeometry(1.6, 0.5, 0.02), basic(0xd8302a, { transparent: true, opacity: 0.7 })), [0, 4.4, 0.02]); return g; };
+  const lv = [leaf(-9), leaf(-7), leaf(-5), leaf(-3)];
+  env.doors = { open: (k) => { lv[1].position.x = -7 - k * 1.9; lv[2].position.x = -5 + k * 1.9; } };
+  put(S, mesh(new THREE.BoxGeometry(2.4, 0.7, 0.2), basic(0x3ad86a, { toneMapped: false })), [-6, 8.4, -9.9]);
+  // outside: canopy, pavement, EMERGENCY glow, the truck
+  box(S, [60, 0.3, 26], [0, -0.16, -23], tmat(T.asphalt(), 10, 5), { r: 0, cast: false, solid: false, name: 'forecourt' }); box(S, [16, 0.5, 9], [-6, 9.6, -15], M(0xd8dcd8), { r: 0.1, cast: false, solid: false });
+  for (const x of [-13.4, 1.4]) box(S, [0.7, 9.4, 0.7], [x, 4.7, -18.8], M(0xb8bcc0), { r: 0.1, name: 'canopy post' });
+  put(S, mesh(new THREE.BoxGeometry(10, 1.4, 0.3), basic(0xff3a2a, { map: signTex('EMERGENCY', '', { bg: '#c8201a', fg: '#fff', w: 1024, h: 160, mirror: true }), toneMapped: false })), [-6, 8.6, -19.4]);
+  const emL = new THREE.PointLight(0xff5a4a, 10, 22, 1.6); emL.position.set(-6, 7.6, -17.4); S.add(emL);
+  env.truck = iceTruck(S); env.truck.position.set(-6, 0, -17.5);
+  const truckL = new THREE.PointLight(0xffb0c8, 16, 26, 1.5); truckL.position.set(-6, 5.5, -13.6); S.add(truckL);
+  // reception desk + sign + monitor
+  const deskM = tmat(boardTex('#b08a5a'), 2, 1, { roughness: 0.5 });
+  box(S, [8, 3.2, 2.0], [7, 1.6, -6.6], deskM, { r: 0.12, name: 'reception desk' }); box(S, [8.4, 0.25, 2.4], [7, 3.3, -6.6], M(0xe8ecea, { roughness: 0.3 }), { r: 0.08, solid: false });
+  put(S, mesh(new THREE.PlaneGeometry(4.6, 0.9), std({ map: signTex('RECEPTION', '', { bg: '#2a5a8a', fg: '#fff', w: 512, h: 100 }) })), [7, 2.0, -5.58]);
+  const mon = put(S, mesh(rb(1.6, 1.1, 0.12, 0.05), M(0x1a1c22)), [9.4, 4.2, -6.4], [0, Math.PI - 0.3, 0]); put(mon, new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.95), basic(0x8ad8ff, { toneMapped: false })), [0, 0, 0.07]); put(S, mesh(new THREE.BoxGeometry(0.2, 0.5, 0.2), M(0x1a1c22)), [9.4, 3.6, -6.4]);
+  put(S, mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14), M(0xd8a848, { metalness: 0.8 })), [4.4, 3.5, -6.0]);
+  const sign = ctex(1024, 256, (c, w, h) => { c.fillStyle = '#f4f6f4'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a6ac8'; c.fillRect(40, 60, 46, 136); c.fillRect(-5 + 40 - 40 + 5, 0, 0, 0); c.fillRect(-5, 0, 0, 0); c.fillRect(-45 + 40 + 5 - 0, 0, 0, 0); c.fillRect(-5 + 0, 0, 0, 0); c.fillRect(0, 0, 0, 0); c.fillRect(-0, 0, 0, 0); c.fillRect(-5 + 0, 105, 0, 0); c.fillRect(-5 + 0, 0, 0, 0); c.fillRect(-45 + 40, 105, 136, 46);
+    c.fillStyle = '#1a2a4a'; c.font = '900 92px Inter, sans-serif'; c.textAlign = 'left'; c.fillText('MAINLAND', 170, 118); c.font = '700 74px Inter, sans-serif'; c.fillStyle = '#2a6ac8'; c.fillText('GENERAL', 170, 204); });
+  put(S, mesh(new THREE.BoxGeometry(9.4, 2.5, 0.2), std({ map: sign, emissive: 0xffffff, emissiveMap: sign, emissiveIntensity: 0.55 })), [7, 8.0, -9.9]);
+  // waiting chairs, table, plants, vending, clock, wet-floor sign, gurney
+  for (let i = 0; i < 5; i++) { const z = -3 + i * 2.0; box(S, [1.7, 0.3, 1.7], [-12.5, 1.55, z], M(i % 2 ? 0x3a8a9a : 0xe8a84a, { roughness: 0.5 }), { r: 0.1, name: 'chair' }); box(S, [0.3, 1.9, 1.7], [-13.4, 2.6, z], M(i % 2 ? 0x3a8a9a : 0xe8a84a, { roughness: 0.5 }), { r: 0.1, solid: false }); put(S, mesh(new THREE.BoxGeometry(0.12, 1.4, 0.12), frame), [-12.2, 0.7, z]); }
+  box(S, [2.2, 1.4, 2.2], [-12.4, 0.7, 9], tmat(boardTex('#b08a5a'), 1, 1), { r: 0.1, name: 'side table' }); put(S, mesh(new THREE.BoxGeometry(1.0, 0.06, 1.3), M(0xd84a6a)), [-12.3, 1.44, 8.8], [0, 0.3, 0]);
+  const plant = (x, z, s = 1) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); S.add(g); solidify(put(g, mesh(new THREE.CylinderGeometry(0.9, 0.65, 1.6, 12), M(0xd8d2c4)), [0, 0.8, 0]), 'plant'); const lf = M(0x3a7a4a, { roughness: 0.7 }); const R = rng(x * 7 + z);
+    for (let i = 0; i < 9; i++) { const l = put(g, mesh(new THREE.SphereGeometry(0.7, 7, 5), lf), [Math.sin(i * 2.4) * 0.6, 2.2 + R() * 1.8, Math.cos(i * 2.4) * 0.6]); l.scale.set(0.5, 1.5, 1); l.rotation.set(R(), i * 2.4, 0.5); } return g; };
+  env.plants = [plant(-12.6, -7.6, 1.2), plant(12.4, 14.5, 1.3), plant(1.2, -8.6, 1.0)];
+  const vend = ctex(256, 512, (c, w, h) => { c.fillStyle = '#1a2a5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#0e1626'; c.fillRect(20, 60, 160, 330); const cols = ['#ff5a4a', '#ffd84a', '#5ad87a', '#5ab8ff', '#ff8ad8'];
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) { c.fillStyle = cols[(x + y * 2) % 5]; c.fillRect(30 + x * 38, 72 + y * 64, 26, 44); } c.fillStyle = '#fff'; c.font = '900 34px Inter, sans-serif'; c.textAlign = 'center'; c.fillText('SNACKS', 128, 44); c.fillStyle = '#2a2a30'; c.fillRect(196, 120, 44, 150); c.fillStyle = '#0a0a0e'; c.fillRect(30, 420, 150, 60); });
+  box(S, [3.0, 7, 2.2], [12.4, 3.5, -8.4], M(0x1a2a5a), { r: 0.1, name: 'vending' }); put(S, new THREE.Mesh(new THREE.PlaneGeometry(2.8, 6.6), basic(0xffffff, { map: vend, toneMapped: false })), [12.4, 3.6, -7.28]);
+  const vL = new THREE.PointLight(0x9ac8ff, 5, 12, 1.6); vL.position.set(12.2, 4.5, -5.6); S.add(vL);
+  const clk = ctex(256, 256, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#f4f4f0'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#1a1a22'; c.lineWidth = 10; c.stroke(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; c.fillStyle = '#1a1a22'; c.fillRect(124 + Math.sin(a) * 100, 122 - Math.cos(a) * 100, 8, 12); }
+    c.lineCap = 'round'; c.lineWidth = 12; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + Math.sin(Math.PI * 0.997) * 60, 128 - Math.cos(Math.PI * 0.997) * 60); c.stroke(); c.lineWidth = 8; c.beginPath(); c.moveTo(128, 128); c.lineTo(128 + Math.sin(-0.105) * 96, 128 - Math.cos(-0.105) * 96); c.stroke(); });
+  put(S, new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), std({ map: clk, transparent: true })), [13.95, 9.2, -4.6], [0, -Math.PI / 2, 0]);
+  const wet = new THREE.Group(); wet.position.set(2.6, 0, 6.5); wet.rotation.y = 0.5; S.add(wet); for (const s of [-1, 1]) put(wet, mesh(new THREE.BoxGeometry(1.1, 2.0, 0.06), M(0xf2c420)), [0, 0.95, s * 0.3], [s * 0.3, 0, 0]);
+  const gur = new THREE.Group(); gur.position.set(9.6, 0, 11.6); gur.rotation.y = 0.12; S.add(gur); solidify(put(gur, mesh(rb(6.4, 0.5, 2.4, 0.15), M(0xe8ecf0)), [0, 2.4, 0]), 'gurney'); put(gur, mesh(rb(1.6, 0.4, 2.0, 0.15), M(0xbfd6ee)), [-2.2, 2.8, 0]); for (const sx of [-2.6, 2.6]) for (const sz of [-1, 1]) put(gur, mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 6), frame), [sx, 1.1, sz]);
+  // lift (right wall, z 0..4): steel leaves, indicator, lit car behind
+  const lf = M(0xa8b0b8, { metalness: 0.75, roughness: 0.3 }); for (const z of [-0.15, 4.15]) put(S, mesh(new THREE.BoxGeometry(0.6, 7.8, 0.4), frame), [14.1, 3.9, z]); put(S, mesh(new THREE.BoxGeometry(0.6, 0.4, 4.7), frame), [14.1, 7.8, 2]);
+  const ll = [put(S, mesh(new THREE.BoxGeometry(0.16, 7.6, 2.0), lf), [14.15, 3.8, 1]), put(S, mesh(new THREE.BoxGeometry(0.16, 7.6, 2.0), lf), [14.15, 3.8, 3])];
+  box(S, [5, 0.2, 4], [16.7, 0, 2], M(0x6a6e72), { r: 0, cast: false, solid: false }); box(S, [0.3, 8, 4], [19.2, 4, 2], tmat(plateTex('#a8b0b8'), 1, 2, { metalness: 0.6, roughness: 0.35 }), { r: 0, cast: false, solid: false }); for (const z of [0, 4]) box(S, [5, 8, 0.3], [16.7, 4, z], M(0x9aa2aa, { metalness: 0.6 }), { r: 0, cast: false, solid: false });
+  const carL = new THREE.PointLight(0xffe2b8, 0, 16, 1.5); carL.position.set(16, 6.6, 2); S.add(carL); const carP = put(S, new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3), basic(0xfff0d8, { toneMapped: false })), [16.7, 7.9, 2], [Math.PI / 2, 0, 0]);
+  const icv = document.createElement('canvas'); icv.width = 128; icv.height = 64; const itx = new THREE.CanvasTexture(icv); itx.colorSpace = THREE.SRGBColorSpace; put(S, new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshBasicMaterial({ map: itx, toneMapped: false })), [13.9, 8.6, 2], [0, -Math.PI / 2, 0]);
+  let lastF = ''; const floor = (txt) => { if (txt === lastF) return; lastF = txt; const c = icv.getContext('2d'); c.fillStyle = '#140808'; c.fillRect(0, 0, 128, 64); c.fillStyle = '#ff5a3a'; c.font = '900 48px monospace'; c.textAlign = 'center'; c.fillText(txt, 64, 50); itx.needsUpdate = true; }; floor('G');
+  const btn = put(S, mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 12), glow(0xffd86a, 0.4)), [13.95, 4.0, -0.7], [0, 0, Math.PI / 2]); put(S, mesh(new THREE.BoxGeometry(0.08, 1.0, 0.5), frame), [13.98, 4.0, -0.7]);
+  env.lift = { open: (k) => { ll[0].position.z = 1 - k * 1.95; ll[1].position.z = 3 + k * 1.95; carL.intensity = 26 * k; }, floor, btn: (k) => { btn.material.emissiveIntensity = 0.4 + k * 2.6; } }; env.lift.open(0);
+  // ceiling panels + beacon + lights
+  const panels = []; for (const [x, z] of [[-7, -3], [5, -3], [-7, 6], [5, 6], [-1, 13]]) panels.push(put(S, mesh(new THREE.BoxGeometry(4.4, 0.12, 2.2), glow(0xe8f2ff, 1.1), false), [x, 10.95, z]));
+  S.add(new THREE.HemisphereLight(0x8a9cb4, 0x20242a, 0.6));
+  const kA = new THREE.PointLight(0xdfeaff, 16, 30, 1.5); kA.position.set(-5, 9.6, 5); kA.castShadow = true; kA.shadow.mapSize.set(1024, 1024); kA.shadow.bias = -0.003; S.add(kA);
+  const kB = new THREE.PointLight(0xdfeaff, 11, 26, 1.5); kB.position.set(6, 9.6, -2); S.add(kB);
+  const beacon = new THREE.PointLight(0xff3a2a, 4, 20, 1.6); beacon.position.set(0, 9.8, 9); S.add(beacon); put(S, mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.5, 12), glow(0xff3a2a, 2)), [0, 10.7, 9]);
+  const keys = []; env.keyAt = (x, y, z, i = 6, col = 0xffe6cc) => { const p = new THREE.PointLight(col, i, 14, 1.6); p.position.set(x, y, z); S.add(p); keys.push(p); return p; };
+  const fog = fogBank(S, { n: 170, area: [-13, 13, -9.5, 16], y: [0, 3.0], size: [3, 5.6], col: 0xc8d2de, opacity: 0.36, seed: 71 }), fogOut = fogBank(S, { n: 110, area: [-34, 26, -42, -12], y: [0, 10], size: [7, 13], col: 0xc0cad8, opacity: 0.5, seed: 72 });
+  env.update = (t, o = {}) => { fog.update(t, camMask({ r: 6, cr: 5, ...o }, 3)); fogOut.update(t, fogRing(-6, -17.5, o.jingle ? 9 : 2, 5)); env.truck.update(t, { jingle: o.jingle || 0 });
+    const fl = Math.sin(t * 29) > 0.8 || Math.sin(t * 6.1) > 0.96 ? 0.2 : 1; panels[3].material.emissiveIntensity = 1.1 * fl; kB.intensity = 11 * (0.6 + 0.4 * fl); beacon.intensity = 2 + Math.max(0, Math.sin(t * 4)) * 5; truckL.intensity = o.jingle ? 12 + Math.sin(t * 9) * 5 : 8; };
+  return env;
+}
+
+export function liftHall(S) {
+  S.background = new THREE.Color(0x0a0e14); S.fog = new THREE.Fog(0x8a96a6, 16, 60); S.userData.look = 'night'; const env = {};
+  // ---- the lift car (z 12.3..19.5) ----
+  const steelT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#aab2ba'; c.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 2) { c.fillStyle = `rgba(${Math.random() < 0.5 ? 0 : 255},${Math.random() < 0.5 ? 0 : 255},255,${Math.random() * 0.06})`; c.fillRect(x, 0, 2, h); } c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(0, 0, 3, h); c.fillRect(w - 3, 0, 3, h); }, [1, 1]);
+  const steel = (rx) => tmat(steelT, rx, 1, { metalness: 0.55, roughness: 0.38 }), frame = M(0x7a8088, { metalness: 0.7, roughness: 0.3 });
+  box(S, [7.4, 0.3, 7.6], [0, -0.15, 15.9], tmat(T.tiles(0x5a6068, 0x4a5058), 3, 3, { roughness: 0.5 }), { r: 0, cast: false, solid: false, name: 'car floor' });
+  for (const sx of [-1, 1]) { box(S, [0.3, 8.6, 7.4], [sx * 3.65, 4.3, 15.9], steel(3), { r: 0, cast: false, name: 'car wall' }); put(S, mesh(new THREE.CylinderGeometry(0.09, 0.09, 6.4, 8), M(0xd8dce2, { metalness: 0.85, roughness: 0.2 })), [sx * 3.35, 3.2, 15.9], [Math.PI / 2, 0, 0]); }
+  box(S, [7.4, 8.6, 0.3], [0, 4.3, 19.65], steel(3), { r: 0, cast: false, name: 'car back' }); put(S, mesh(new THREE.CylinderGeometry(0.09, 0.09, 6.6, 8), M(0xd8dce2, { metalness: 0.85, roughness: 0.2 })), [0, 3.2, 19.35], [0, 0, Math.PI / 2]);
+  box(S, [7.4, 0.3, 7.6], [0, 8.75, 15.9], M(0x8a9098), { r: 0, cast: false, solid: false }); put(S, mesh(new THREE.BoxGeometry(4.6, 0.1, 4.2), glow(0xfff0d8, 1.3), false), [0, 8.55, 15.9]);
+  const carL = new THREE.PointLight(0xffe6c4, 15, 15, 1.5); carL.position.set(0, 7.4, 15.4); carL.castShadow = true; carL.shadow.mapSize.set(1024, 1024); carL.shadow.bias = -0.003; S.add(carL); env.carL = carL;
+  const post = ctex(512, 640, (c, w, h) => { c.fillStyle = '#fff8e8'; c.fillRect(0, 0, w, h); c.fillStyle = '#2a6ac8'; c.fillRect(0, 0, w, 110); c.fillStyle = '#fff'; c.font = '900 64px Inter, sans-serif'; c.textAlign = 'center'; c.fillText('FLOOR 6', w / 2, 78);
+    c.fillStyle = '#1a2a4a'; c.font = '900 52px Inter, sans-serif'; c.fillText("CHILDREN'S", w / 2, 200); c.fillText('WARD', w / 2, 262); c.fillStyle = '#3a8a4a'; c.font = '900 50px Inter, sans-serif'; c.fillText('ROOF GARDEN', w / 2, 380); c.font = '900 90px Inter, sans-serif'; c.fillText('↑', w / 2, 480);
+    for (const [x, col] of [[90, '#ff5a6a'], [256, '#ffd84a'], [420, '#5ab8ff']]) { c.fillStyle = col; c.beginPath(); c.ellipse(x, 560, 34, 42, 0, 0, 7); c.fill(); } });
+  put(S, new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.0), std({ map: post, roughness: 0.6 })), [-1.6, 5.6, 19.48], [0, Math.PI, 0]);
+  const dcv = document.createElement('canvas'); dcv.width = 128; dcv.height = 128; const dtx = new THREE.CanvasTexture(dcv); dtx.colorSpace = THREE.SRGBColorSpace;
+  put(S, mesh(new THREE.BoxGeometry(1.5, 3.6, 0.12), M(0x2a2e34, { metalness: 0.5 })), [2.1, 5.2, 19.44]); put(S, new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshBasicMaterial({ map: dtx, toneMapped: false })), [2.1, 6.2, 19.37], [0, Math.PI, 0]);
+  for (let i = 0; i < 6; i++) put(S, mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.06, 10), glow(i === 0 ? 0xffd86a : 0x5a6068, i === 0 ? 2 : 0.2), false), [1.8 + (i % 2) * 0.6, 5.2 - Math.floor(i / 2) * 0.5, 19.36], [Math.PI / 2, 0, 0]);
+  let lastF = ''; const floor = (txt) => { if (txt === lastF) return; lastF = txt; const c = dcv.getContext('2d'); c.fillStyle = '#140808'; c.fillRect(0, 0, 128, 128); c.fillStyle = '#ff5a3a'; c.font = '900 100px monospace'; c.textAlign = 'center'; c.fillText(txt, 64, 100); dtx.needsUpdate = true; }; floor('1');
+  // doors at z 12.15 + the wall round them (seen from the hall)
+  const ll = [put(S, mesh(new THREE.BoxGeometry(2.3, 7.8, 0.16), steel(1)), [-1.15, 3.9, 12.15]), put(S, mesh(new THREE.BoxGeometry(2.3, 7.8, 0.16), steel(1)), [1.15, 3.9, 12.15])];
+  for (const sx of [-1, 1]) put(S, mesh(new THREE.BoxGeometry(0.5, 8.2, 0.5), frame), [sx * 2.5, 4.1, 12.1]); put(S, mesh(new THREE.BoxGeometry(5.5, 0.5, 0.5), frame), [0, 8.1, 12.1]);
+  env.lift = { open: (k) => { ll[0].position.x = -1.15 - k * 2.25; ll[1].position.x = 1.15 + k * 2.25; }, floor };
+  // ---- the hall (z -16..12) ----
+  const hallF = ctex(256, 256, (c, w, h) => { c.fillStyle = '#b8c8b4'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8d87a'; c.fillRect(w * 0.44, 0, w * 0.12, h); noiseFill(c, w, h, 0.06, 2000); }, [1, 1]);
+  box(S, [11.4, 0.3, 28.2], [0, -0.15, -1.9], tmat(hallF, 1, 6, { roughness: 0.3 }), { r: 0, cast: false, solid: false, name: 'hall floor' }); box(S, [11.4, 0.3, 28.2], [0, 9.15, -1.9], M(0xd8dcd4), { r: 0, cast: false, solid: false });
+  const hw = ctex(256, 256, (c, w, h) => { c.fillStyle = '#f0ead8'; c.fillRect(0, 0, w, h); c.fillStyle = '#f2c86a'; c.fillRect(0, h * 0.62, w, h * 0.38); c.fillStyle = '#fff'; c.fillRect(0, h * 0.6, w, 7); noiseFill(c, w, h, 0.05, 1600); }, [1, 1]);
+  for (const sx of [-1, 1]) { box(S, [0.4, 9, 28.2], [sx * 5.7, 4.5, -1.9], tmat(hw, 5, 1), { r: 0, cast: false, name: 'hall wall' }); put(S, mesh(new THREE.BoxGeometry(0.16, 0.2, 27), tmat(boardTex('#b08a5a'), 6, 1)), [sx * 5.4, 3.2, -1.9]); }
+  for (const sx of [-1, 1]) box(S, [3.2, 9, 0.4], [sx * 4.1, 4.5, 12.05], tmat(hw, 1, 1), { r: 0, cast: false, solid: false }); box(S, [5, 0.8, 0.4], [0, 8.75, 12.05], tmat(hw, 1, 0.2), { r: 0, cast: false, solid: false });
+  const mural = ctex(1024, 512, (c, w, h) => { c.clearRect(0, 0, w, h); const R = rng(4); const cols = ['#ff6a7a', '#ffd84a', '#5ab8ff', '#7ad87a', '#c88aff', '#ff9a4a'];
+    for (let i = 0; i < 9; i++) { const x = 70 + i * 108, y = 120 + R() * 150; c.strokeStyle = '#8a8a8a'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y + 60); c.quadraticCurveTo(x + 20, y + 200, x - 10, h); c.stroke(); c.fillStyle = cols[i % 6]; c.beginPath(); c.ellipse(x, y, 44, 58, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.4)'; c.beginPath(); c.ellipse(x - 14, y - 20, 9, 16, 0.5, 0, 7); c.fill(); }
+    c.fillStyle = '#fff'; for (const [x, y] of [[180, 60], [640, 50], [900, 90]]) { for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x + k * 28, y + (k % 2) * 10, 26, 0, 7); c.fill(); } } });
+  put(S, new THREE.Mesh(new THREE.PlaneGeometry(11, 5), std({ map: mural, transparent: true, roughness: 0.8 })), [-5.47, 6.2, -5], [0, Math.PI / 2, 0]);
+  const roomDoor = (sx, z, n) => { const d = put(S, mesh(new THREE.BoxGeometry(0.14, 6.6, 3.0), M([0x7ab8d8, 0xf2a86a, 0x9ad88a][n % 3], { roughness: 0.5 })), [sx * 5.45, 3.3, z]); put(S, mesh(new THREE.BoxGeometry(0.16, 1.4, 0.9), basic(0x1a2430)), [sx * 5.43, 5.0, z]); put(S, mesh(new THREE.BoxGeometry(0.2, 0.5, 0.8), M(0xf4f4f0)), [sx * 5.42, 7.2, z]); return d; };
+  roomDoor(1, 5, 0); roomDoor(1, -6, 1); roomDoor(-1, 6.5, 2); roomDoor(1, -12.5, 2); roomDoor(-1, -12.5, 0);
+  const gur = new THREE.Group(); gur.position.set(3.7, 0, -6); S.add(gur); solidify(put(gur, mesh(rb(2.3, 0.5, 6.0, 0.15), M(0xe8ecf0)), [0, 2.4, 0]), 'gurney'); put(gur, mesh(rb(1.9, 0.4, 1.5, 0.15), M(0xffd8a8)), [0, 2.8, -2.0]); put(gur, mesh(rb(2.0, 0.3, 3.0, 0.12), M(0x8ac8e8)), [0, 2.75, 1.0]); for (const sx of [-1, 1]) for (const sz of [-2.6, 2.6]) put(gur, mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.2, 6), frame), [sx, 1.1, sz]);
+  const cart = new THREE.Group(); cart.position.set(-4.2, 0, 2.6); S.add(cart); solidify(put(cart, mesh(rb(1.8, 3.2, 2.6, 0.1), M(0x8ab0c8)), [0, 1.9, 0]), 'linen cart'); for (let i = 0; i < 3; i++) put(cart, mesh(rb(1.5, 0.35, 2.2, 0.1), M([0xffffff, 0xf2e2a8, 0xd8e8f8][i])), [0, 3.7 + i * 0.36, 0]);
+  const ted = new THREE.Group(); ted.position.set(1.8, 0, -8.4); ted.rotation.y = 0.6; S.add(ted); const fur = M(0xb07a48, { roughness: 0.9 }); put(ted, mesh(new THREE.SphereGeometry(0.42, 10, 8), fur), [0, 0.45, 0]); put(ted, mesh(new THREE.SphereGeometry(0.32, 10, 8), fur), [0, 1.05, 0.05]); for (const sx of [-1, 1]) { put(ted, mesh(new THREE.SphereGeometry(0.13, 8, 6), fur), [sx * 0.25, 1.33, 0]); put(ted, mesh(new THREE.SphereGeometry(0.16, 8, 6), fur), [sx * 0.42, 0.55, 0.2]); put(ted, mesh(new THREE.SphereGeometry(0.17, 8, 6), fur), [sx * 0.25, 0.12, 0.4]); }
+  const tubes = []; for (const z of [7, -2, -11]) { tubes.push(put(S, mesh(new THREE.BoxGeometry(3.2, 0.14, 0.5), glow(0xe8f2ff, 1.2), false), [0, 8.95, z])); }
+  const t1 = new THREE.PointLight(0xdfeaff, 9, 22, 1.5); t1.position.set(0, 8.2, 7); S.add(t1); const t2 = new THREE.PointLight(0xdfeaff, 7, 22, 1.5); t2.position.set(0, 8.2, -3); S.add(t2);
+  S.add(new THREE.HemisphereLight(0x8a9cb4, 0x22262c, 0.55));
+  // end wall z -16 with the ROOF GARDEN door
+  for (const sx of [-1, 1]) box(S, [3.6, 9, 0.4], [sx * 3.75, 4.5, -16.2], tmat(hw, 1, 1), { r: 0, cast: false, name: 'end wall' }); box(S, [3.9, 1.6, 0.4], [0, 8.2, -16.2], tmat(hw, 1, 0.2), { r: 0, cast: false, solid: false });
+  const hinge = new THREE.Group(); hinge.position.set(-1.9, 0, -16.1); S.add(hinge); const dl = put(hinge, mesh(new THREE.BoxGeometry(3.8, 7.3, 0.22), M(0x3a8a5a, { roughness: 0.5 })), [1.9, 3.65, 0]); dl.name = 'garden door'; dl.userData.solid = true;
+  const winG = put(hinge, new THREE.Mesh(new THREE.CircleGeometry(0.8, 24), basic(0xffd89a, { toneMapped: false })), [1.9, 5.3, 0.12]); put(hinge, mesh(new THREE.TorusGeometry(0.82, 0.08, 6, 24), M(0xd8dce2, { metalness: 0.8 })), [1.9, 5.3, 0.12]); put(hinge, mesh(new THREE.BoxGeometry(0.16, 0.9, 0.24), M(0xd8dce2, { metalness: 0.8 })), [3.3, 3.6, 0.2]);
+  const gs = ctex(768, 192, (c, w, h) => { c.fillStyle = '#2a7a4a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 8; c.strokeRect(10, 10, w - 20, h - 20); c.fillStyle = '#fff'; c.font = '900 92px Inter, sans-serif'; c.textAlign = 'center'; c.fillText('ROOF GARDEN', w / 2, 128); });
+  put(S, mesh(new THREE.BoxGeometry(4.4, 1.1, 0.14), std({ map: gs, emissive: 0xffffff, emissiveMap: gs, emissiveIntensity: 0.6 })), [0, 8.3, -15.94]);
+  const dG = new THREE.PointLight(0xffc880, 5, 13, 1.5); dG.position.set(0, 4.6, -14.4); S.add(dG); const under = put(S, new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.6), basic(0xffd89a, { transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })), [0, 0.03, -15.2], [-Math.PI / 2, 0, 0]);
+  env.door = { open: (k) => { hinge.rotation.y = k * 1.5; } }; env.doorGlow = (k) => { dG.intensity = 5 * k; winG.material.color.setScalar(0.3 + 0.7 * k); under.material.opacity = 0.5 * k; };
+  const keys = []; env.keyAt = (x, y, z, i = 6, col = 0xe6eeff) => { const p = new THREE.PointLight(col, i, 14, 1.6); p.position.set(x, y, z); S.add(p); keys.push(p); return p; };
+  const fog = fogBank(S, { n: 230, area: [-5.2, 5.2, -15.6, 11.6], y: [0, 8.4], size: [3.4, 6.6], col: 0xdde4ec, opacity: 0.5, seed: 81 }), fogCar = fogBank(S, { n: 46, area: [-3.2, 3.2, 12.5, 19], y: [0, 3.2], size: [2.6, 4.6], col: 0xdde4ec, opacity: 0.4, seed: 82 });
+  env.update = (t, o = {}) => { fog.update(t, camMask({ cr: 5, ...o }, 3)); const ic = o.inCar || 0; fogCar.update(t, (x, z) => (o.cam ? fogRing(o.cam.position.x, o.cam.position.z, 3.6, 2)(x, z) : 1) * ic * sm(19.5 - ic * 9, 12, z));
+    const fl = Math.sin(t * 27) > 0.82 || Math.sin(t * 5.3) > 0.95 ? 0.15 : 1; tubes[1].material.emissiveIntensity = 1.2 * fl; t2.intensity = 7 * (0.4 + 0.6 * fl); };
+  return env;
+}
+
+export function roofGarden(S) {
+  S.background = new THREE.Color(0x0e1626); S.fog = new THREE.Fog(0x5a6a80, 60, 320); S.userData.look = 'night'; const env = {};
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 12), new THREE.MeshBasicMaterial({ map: ctex(16, 512, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a1020'); g.addColorStop(0.42, '#1a2a4a'); g.addColorStop(0.5, '#4a5a7a'); g.addColorStop(0.535, '#c8907a'); g.addColorStop(0.56, '#6a7a90'); g.addColorStop(1, '#3a4658'); c.fillStyle = g; c.fillRect(0, 0, w, h); }), side: THREE.BackSide, fog: false })); S.add(sky);
+  clouds(S, { night: true, tint: 0x8a7a8a });
+  const stars = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xdfe8ff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })); { const R = rng(9), p = []; for (let i = 0; i < 260; i++) { const a = R() * 6.28, e = 0.25 + R() * 1.2; p.push(Math.cos(a) * Math.cos(e) * 560, Math.sin(e) * 560, Math.sin(a) * Math.cos(e) * 560); } stars.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); } S.add(stars);
+  // deck
+  box(S, [28.6, 0.4, 22.6], [0, -0.2, -1], tmat(boardTex('#8a6a4a'), 5, 4, { roughness: 0.7 }), { r: 0, cast: false, solid: false, name: 'deck' }); box(S, [29.4, 3, 23.4], [0, -1.9, -1], tmat(T.concrete(0x8a8e92), 6, 1), { r: 0, cast: false, solid: false });
+  box(S, [28.6, 0.3, 14], [0, -0.15, 17], tmat(T.concrete(0x8a8e92), 6, 3), { r: 0, cast: false, solid: false });
+  // glass rail: back z -12, right x 14
+  const frame = M(0xb8c0c8, { metalness: 0.7, roughness: 0.3 }), glassM = std({ color: 0x9ac8d8, transparent: true, opacity: 0.1, roughness: 0.03 });
+  put(S, mesh(new THREE.BoxGeometry(28.6, 0.18, 0.22), frame), [0, 3.3, -12.2]); put(S, new THREE.Mesh(new THREE.PlaneGeometry(28.6, 3.0), glassM), [0, 1.7, -12.2]); for (let x = -14; x <= 14; x += 3.5) solidify(put(S, mesh(new THREE.BoxGeometry(0.18, 3.3, 0.18), frame), [x, 1.65, -12.2]), 'rail');
+  put(S, mesh(new THREE.BoxGeometry(0.22, 0.18, 22.4), frame), [14.2, 3.3, -1]); put(S, new THREE.Mesh(new THREE.PlaneGeometry(22.4, 3.0), glassM), [14.2, 1.7, -1], [0, Math.PI / 2, 0]); for (let z = -12; z <= 10; z += 3.66) put(S, mesh(new THREE.BoxGeometry(0.18, 3.3, 0.18), frame), [14.2, 1.65, z]);
+  // stair hut on the left (wall x -14) with the door z ±1.7
+  const hutM = tmat(T.brick(0x8a5a4a), 3, 2);
+  box(S, [0.5, 10, 8.3], [-14.3, 5, -6.85], hutM, { r: 0, cast: false, name: 'hut wall' }); box(S, [0.5, 10, 9.3], [-14.3, 5, 6.35], hutM, { r: 0, cast: false, name: 'hut wall' }); box(S, [0.5, 2.6, 3.4], [-14.3, 8.7, 0], hutM, { r: 0, cast: false, solid: false }); box(S, [8, 0.5, 23], [-18, 10.2, -1], M(0x5a5e62), { r: 0, cast: false, solid: false });
+  box(S, [7, 0.3, 6], [-18, -0.15, 0], M(0x6a6e72), { r: 0, cast: false, solid: false }); box(S, [0.4, 10, 6], [-21.4, 5, 0], M(0x9aa2a4), { r: 0, cast: false, solid: false }); for (const z of [-3, 3]) box(S, [7, 10, 0.4], [-18, 5, z], M(0x9aa2a4), { r: 0, cast: false, solid: false });
+  const hinge = new THREE.Group(); hinge.position.set(-14.15, 0, -1.7); S.add(hinge); const dl = put(hinge, mesh(new THREE.BoxGeometry(0.22, 7.3, 3.4), M(0x3a8a5a, { roughness: 0.5 })), [0, 3.65, 1.7]); dl.name = 'garden door'; dl.userData.solid = true; put(hinge, new THREE.Mesh(new THREE.CircleGeometry(0.8, 24), basic(0x9ab0c8, { toneMapped: false })), [0.12, 5.3, 1.7], [0, Math.PI / 2, 0]); put(hinge, mesh(new THREE.BoxGeometry(0.24, 0.9, 0.16), M(0xd8dce2, { metalness: 0.8 })), [0.2, 3.6, 3.0]);
+  env.door = { open: (k) => { hinge.rotation.y = k * 1.45; } };
+  const exitL = new THREE.PointLight(0x7ad89a, 3, 10, 1.6); exitL.position.set(-13, 8.4, 0); S.add(exitL); put(S, mesh(new THREE.BoxGeometry(0.16, 0.6, 1.6), basic(0x3ad86a, { toneMapped: false })), [-13.98, 8.4, 0]);
+  const ban = ctex(1024, 256, (c, w, h) => { c.fillStyle = '#fff8e8'; c.fillRect(0, 0, w, h); const cols = ['#ff6a7a', '#ffd84a', '#5ab8ff', '#7ad87a', '#c88aff', '#ff9a4a']; const R = rng(12);
+    for (let i = 0; i < 16; i++) { const x = 40 + i * 62, y = 150 + R() * 60; c.fillStyle = cols[i % 6]; c.beginPath(); c.ellipse(x, y, 20, 24, 0, 0, 7); c.fill(); for (let f = -2; f <= 2; f++) { c.beginPath(); c.ellipse(x + f * 9, y - 30 - (2 - Math.abs(f)) * 5, 5, 13, f * 0.2, 0, 7); c.fill(); } }
+    c.fillStyle = '#2a6a4a'; c.font = '900 84px Inter, sans-serif'; c.textAlign = 'center'; c.fillText('OUR GARDEN', w / 2, 92); });
+  put(S, new THREE.Mesh(new THREE.PlaneGeometry(7.4, 1.85), std({ map: ban, roughness: 0.8 })), [-14.03, 6.6, -7], [0, Math.PI / 2, 0]);
+  // pergola (posts x ±4.2, z -7.4 / -1.2) + string lights over the bench
+  const wood = tmat(boardTex('#6a4a2e'), 1, 3, { roughness: 0.7 });
+  for (const [x, z] of [[-4.2, -7.4], [4.2, -7.4], [-4.2, -1.2], [4.2, -1.2]]) box(S, [0.5, 8.4, 0.5], [x, 4.2, z], wood, { r: 0.05, name: 'pergola post' });
+  for (const z of [-7.4, -1.2]) box(S, [9.8, 0.5, 0.5], [0, 8.5, z], wood, { r: 0.05, solid: false }); for (let x = -4; x <= 4; x += 1.6) box(S, [0.3, 0.35, 7.6], [x, 8.9, -4.3], wood, { r: 0.04, solid: false });
+  env.bulbs = []; for (let r = 0; r < 3; r++) for (let i = 0; i < 11; i++) { const u = i / 10; env.bulbs.push(put(S, mesh(new THREE.SphereGeometry(0.16, 8, 6), glow([0xffd86a, 0xffb86a, 0xfff0c8][(i + r) % 3], 2.2), false), [-4.0 + u * 8.0, 8.05 - Math.sin(u * Math.PI) * 0.7, -7.2 + r * 2.9])); }
+  for (const x of [-3.4, 3.4]) { const lan = new THREE.Group(); lan.position.set(x, 6.6, -4.3); S.add(lan); put(lan, mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.6, 4), M(0x2a2a2a)), [0, 0.9, 0]); put(lan, mesh(new THREE.CylinderGeometry(0.36, 0.3, 0.7, 8), basic(0xffd89a, { toneMapped: false })), [0, 0, 0]); put(lan, mesh(new THREE.ConeGeometry(0.5, 0.3, 8), M(0x2a3a2e)), [0, 0.5, 0]); }
+  const bench = tmat(boardTex('#a87a4a'), 2, 1); box(S, [6.4, 0.35, 1.9], [0, 1.52, -4.9], bench, { r: 0.08, name: 'bench' }); box(S, [6.4, 2.0, 0.3], [0, 2.9, -5.85], bench, { r: 0.08, name: 'bench back' }); for (const x of [-2.8, 2.8]) box(S, [0.35, 1.4, 1.7], [x, 0.7, -4.9], M(0x3a3e44), { r: 0.05, solid: false });
+  // planters with bushes + flowers, potted tree, fountain, watering can
+  const soil = M(0x3a2a1e), leaf = M(0x3a7a4a, { roughness: 0.8 }), leaf2 = M(0x5a9a4a, { roughness: 0.8 }); env.sway = [];
+  const planter = (x, z, w, d, seed) => { box(S, [w, 1.5, d], [x, 0.75, z], tmat(boardTex('#7a5a3a'), 2, 1), { r: 0.06, name: 'planter' }); put(S, mesh(new THREE.BoxGeometry(w - 0.3, 0.1, d - 0.3), soil), [x, 1.52, z]); const R = rng(seed); const n = Math.round(w * d * 0.9);
+    for (let i = 0; i < n; i++) { const px = x + (R() - 0.5) * (w - 0.8), pz = z + (R() - 0.5) * (d - 0.7); if (R() < 0.55) { const b = put(S, mesh(new THREE.SphereGeometry(0.5 + R() * 0.4, 7, 5), R() < 0.5 ? leaf : leaf2), [px, 1.9 + R() * 0.4, pz]); b.scale.y = 0.8 + R() * 0.5; env.sway.push(b); }
+      else { const st = put(S, mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.0, 5), leaf2), [px, 2.05, pz]); const fl = put(S, mesh(new THREE.SphereGeometry(0.22, 7, 5), M([0xff6a8a, 0xffd84a, 0xf4f4ff, 0xc88aff, 0xff9a4a][Math.floor(R() * 5)], { roughness: 0.6 })), [px, 2.62, pz]); env.sway.push(fl); } } };
+  planter(-9.8, -10.6, 7.6, 1.8, 3); planter(-0.3, -10.6, 5.4, 1.8, 5); planter(12.9, 1, 1.8, 6, 7); planter(-12.6, 7.4, 2.2, 4.6, 9); planter(11.4, 8.6, 4.6, 2.0, 11);
+  const tree = new THREE.Group(); tree.position.set(-10.2, 0, -5.2); S.add(tree); solidify(put(tree, mesh(new THREE.CylinderGeometry(1.2, 0.9, 1.8, 12), M(0xc87a4a, { roughness: 0.7 })), [0, 0.9, 0]), 'tree pot'); put(tree, mesh(new THREE.CylinderGeometry(0.22, 0.3, 4.4, 8), M(0x5a3a22)), [0, 3.9, 0]); env.crown = []; for (let i = 0; i < 7; i++) env.crown.push(put(tree, mesh(new THREE.SphereGeometry(1.3 + (i % 3) * 0.3, 8, 6), i % 2 ? leaf : leaf2), [Math.sin(i * 2.2) * 1.3, 6.4 + (i % 3) * 0.9, Math.cos(i * 2.2) * 1.3]));
+  const fnt = new THREE.Group(); fnt.position.set(8.6, 0, 3.4); S.add(fnt); const stone = tmat(T.concrete(0xb8b8b0), 1, 1); solidify(put(fnt, mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.9, 16), stone), [0, 0.45, 0]), 'fountain'); put(fnt, mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.06, 16), M(0x3a6a8a, { roughness: 0.1, metalness: 0.4 })), [0, 0.88, 0]); put(fnt, mesh(new THREE.CylinderGeometry(0.25, 0.35, 1.6, 10), stone), [0, 1.6, 0]); put(fnt, mesh(new THREE.CylinderGeometry(0.9, 0.3, 0.3, 14), stone), [0, 2.5, 0]);
+  const can = new THREE.Group(); can.position.set(-7.6, 0, -9.2); can.rotation.y = 0.7; S.add(can); put(can, mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.9, 12), M(0x4aa8c8, { metalness: 0.4, roughness: 0.4 })), [0, 0.45, 0]); put(can, mesh(new THREE.CylinderGeometry(0.06, 0.1, 1.0, 6), M(0x4aa8c8, { metalness: 0.4 })), [0.6, 0.7, 0], [0, 0, -0.9]); put(can, mesh(new THREE.TorusGeometry(0.3, 0.05, 6, 12, Math.PI), M(0x4aa8c8, { metalness: 0.4 })), [-0.45, 0.6, 0], [0, 0, Math.PI / 2]);
+  // the TOWN SIREN: pole at (9, -9.5), yellow horn on top, red call box with the microphone
+  const sp = new THREE.Group(); sp.position.set(12.6, 0, -10.8); S.add(sp); const yel = M(0xf2c420, { roughness: 0.4, metalness: 0.2 });
+  solidify(put(sp, mesh(new THREE.CylinderGeometry(0.22, 0.3, 12.4, 10), M(0x6a7078, { metalness: 0.6, roughness: 0.4 })), [0, 6.2, 0]), 'siren pole'); put(sp, mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.5, 10), M(0x4a5058)), [0, 0.25, 0]);
+  const horn = new THREE.Group(); horn.position.set(0, 12.6, 0); sp.add(horn); for (const a of [0.5, 2.6, 4.7]) { const h1 = new THREE.Group(); h1.rotation.y = a; horn.add(h1); put(h1, mesh(new THREE.CylinderGeometry(1.15, 0.28, 2.2, 18, 1, true), std({ color: 0xf2c420, roughness: 0.4, side: THREE.DoubleSide })), [0, 0, 1.3], [Math.PI / 2, 0, 0]); put(h1, mesh(new THREE.TorusGeometry(1.15, 0.07, 6, 18), yel), [0, 0, 2.4]); }
+  put(horn, mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.9, 12), yel), [0, 0, 0]); put(horn, mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3a2a, toneMapped: false })), [0, 0.7, 0]); env.horn = horn;
+  const cb = new THREE.Group(); cb.position.set(0, 3.7, 0.36); sp.add(cb); put(cb, mesh(rb(1.5, 1.9, 0.5, 0.08), M(0xc8201a, { roughness: 0.4 })), [0, 0, 0]);
+  const lidH = new THREE.Group(); lidH.position.set(0.75, 0, 0.27); cb.add(lidH); const lidT = ctex(256, 320, (c, w, h) => { c.fillStyle = '#d8302a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 6; c.strokeRect(10, 10, w - 20, h - 20); c.fillStyle = '#fff'; c.font = '900 58px Inter, sans-serif'; c.textAlign = 'center'; c.fillText('TOWN', w / 2, 110); c.fillText('ALERT', w / 2, 176); c.font = '800 26px Inter, sans-serif'; c.fillText('ALL SIRENS', w / 2, 250); });
+  put(lidH, mesh(new THREE.BoxGeometry(1.5, 1.9, 0.08), std({ map: lidT, roughness: 0.4 })), [-0.75, 0, 0]);
+  const mic = new THREE.Group(); mic.position.set(0, -0.1, 0.3); cb.add(mic); put(mic, mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.7, 10), M(0x1a1c20)), [0, 0, 0]); put(mic, mesh(new THREE.SphereGeometry(0.2, 10, 8), M(0x8a9098, { metalness: 0.8, roughness: 0.4 })), [0, 0.45, 0]); const led = put(cb, mesh(new THREE.SphereGeometry(0.07, 6, 5), new THREE.MeshBasicMaterial({ color: 0x3ad86a, toneMapped: false })), [0.5, 0.65, 0.27]);
+  env.box = { open: (k) => { lidH.rotation.y = k * 2.0; }, g: cb }; env.mic = mic; env.siren = sp; const boxL = new THREE.PointLight(0xffd0c0, 0, 8, 1.6); boxL.position.set(12.2, 4.4, -9.2); S.add(boxL); env.boxL = boxL;
+  // beyond the rail: the fog sea, the bay, the hill + tower, bridge lamps, a few lit windows
+  const bay = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), M(0x0a121c, { roughness: 0.35, metalness: 0.5 })); bay.rotation.x = -Math.PI / 2; bay.position.y = -60; S.add(bay);
+  env.hill = farHill(S, [-70, -56, -230], 1.0);
+  put(S, new THREE.Mesh(new THREE.BoxGeometry(29.4, 80, 23.4), basic(0xffffff, { map: (() => { const t = litWinTex(31, 0.3).clone(); t.repeat.set(3, 4); t.needsUpdate = true; return t; })() })), [0, -43.5, -1]);
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.6, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffc070, fog: false, toneMapped: false }), 40); const mt = new THREE.Matrix4(); for (let i = 0; i < 16; i++) { mt.makeTranslation(60 - i * 9, -30 + Math.sin(i / 15 * Math.PI) * 3, -60 - i * 9); dots.setMatrixAt(i, mt); } { const R = rng(21); for (let i = 16; i < 40; i++) { mt.makeTranslation(-160 + R() * 150, -52 + R() * 8, -190 + R() * 40); dots.setMatrixAt(i, mt); } } S.add(dots);
+  const sea = fogBank(S, { n: 150, area: [-190, 190, -200, -22], y: [-34, -8], size: [26, 48], col: 0xb4c0d0, opacity: 0.55, seed: 91 }), seaR = fogBank(S, { n: 40, area: [22, 120, -30, 60], y: [-34, -8], size: [26, 48], col: 0xb4c0d0, opacity: 0.55, seed: 92 });
+  // lights: warm string-light key, cool moon rim, door spill
+  S.add(new THREE.HemisphereLight(0x7a8cb4, 0x2a2420, 0.7));
+  const key = new THREE.PointLight(0xffc890, 20, 30, 1.4); key.position.set(0, 7.4, -3.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.003; S.add(key); env.key = key;
+  const key2 = new THREE.PointLight(0xffc890, 8, 22, 1.5); key2.position.set(2, 6.5, 4); S.add(key2);
+  const moon = new THREE.DirectionalLight(0x9ab4e8, 0.9); moon.position.set(-18, 30, -30); S.add(moon);
+  const dawn = new THREE.DirectionalLight(0xffb89a, 0.35); dawn.position.set(30, 6, -40); S.add(dawn);
+  const keys = []; env.keyAt = (x, y, z, i = 6, col = 0xffe6cc) => { const p = new THREE.PointLight(col, i, 14, 1.6); p.position.set(x, y, z); S.add(p); keys.push(p); return p; };
+  const fog = fogBank(S, { n: 200, area: [-15, 15, -13, 14], y: [0, 7], size: [4, 8], col: 0xd0d8e2, opacity: 0.5, seed: 93 }); env.fog = fog;
+  env.update = (t, o = {}) => { fog.update(t, camMask({ cx: 0, cz: -3.5, r: 9, cr: 6, ...o }, 4)); sea.update(t, undefined, { k: o.sea === undefined ? 1 : o.sea }); seaR.update(t); env.hill.blink(t);
+    env.bulbs.forEach((b, i) => { b.material.emissiveIntensity = 1.9 + Math.sin(t * 2.2 + i * 1.7) * 0.4; b.position.y += 0; }); env.sway.forEach((b, i) => { b.rotation.z = Math.sin(t * 1.3 + i) * 0.06; }); env.crown.forEach((c, i) => { c.position.x = Math.sin(i * 2.2) * 1.3 + Math.sin(t * 0.9 + i) * 0.06; }); key.intensity = 20 + Math.sin(t * 3.1) * 0.8; };
   return env;
 }
