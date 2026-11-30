@@ -480,3 +480,17 @@ Her point light is strong: next to an avatar use `lightK: 0.12`, and keep camera
 Props: `rooster28(S, { col })` (`.userData.update(t, crow)`), `sandwich28(S, toasted)`, `medal28`, `flourBag28`, `eclipseDisc28(S, pos, r)` (black disc + corona, `.userData.set(k)`).
 Lessons from 028: head gear that sits near the brow (goggles, cap) hides the eyes on avatars — check a close-up before committing; a character much bigger than an avatar needs its own scale for two-shots (decide it before blocking); a canvas brow that slants down toward the nose reads angry — worried is inner-end-up;
 tinting far clouds toward night at small `dark` values leaves odd blue polygons in a day sky (tint with k²).
+
+## Episode 029 kit — Muchmore, the town where every gift must be topped (`engine/sets29.js`)
+Sets (all return `{ update(t) }`, call every frame; all are listed in episodes/SETS.md — do not reuse them as backgrounds):
+`tulipLane(S, { time: 'day'|'morning'|'sunset', cake, piano, boat, lake, lighthouse, toaster, couch })` two-sided street of gift-wrapped houses (polka dots, ribbon bands, roof bows): Felix's plain blue house
+(door x −10, front z −12, step top 0.3), Mrs. Plum's plum house (door x 10), picket fence along x 0 (z −12..2, collider `fence29`), lawns z −12..2.5, sidewalk z 2.5..6, road z 6..14, far house row fronts z 24 (reverse shots),
+GIFT ALARM pole at the house end of the fence (`env.siren(t, k)`), mailboxes at (±2.6, 3.3). Options add the gift war (`TL29` has the spots): cake by Felix's door (`env.sparks`), piano, couch, boat (floats when `lake`), a pond over
+Felix's whole lawn (ellipse centre (−10.2, −3.2), radii 9.3 × 5.4), a lighthouse in it (`env.beam`). `mayorOffice(S)` room x ±9, z −9..5: desk top 2.9 (colliders `desk29`/`deskbody29`, stand behind it at z ≤ −6.7),
+card drifts + towers (instanced), THE BASKET portrait at (4.6, 5.9), window left. `giftShop(S)` room x ±10: bays SMALL / LARGE / UNREASONABLE on the back wall, counter along z at x 4.2 (`counter29`), the catalog `env.book`
+(`env.page(k)` flips to the VOLCANO page). `townLine(S, { time: 'day'|'sunset', market })` road along x, white line across it at x 0 (town on −x), WELCOME sign at (−6, −7), bus stop at (10, −6.6), `market` = three swap tables + bunting.
+Props: `whale29(S)` (`.root`, `.tag` gift tag, `.update(t, { spout, wag })`; 7 long — scale the root; half-submerge with root y ≈ 0.35), `gift29(S, [w,h,d], col, ribbon)` wrapped box + bow, `bow29(col, s)`, `piano29`, `couch29`,
+`toaster29(g, stand)`, `muffin29`, `cookie29`, `candle29` (`.userData.flame`), `coffee29`, `pen29`, `card29` (thank-you card).
+Framing lessons from 029: at lens 30 a two-shot of people 5 apart needs distance ≈ 14 at lens 24 (`two()` in episodes/029-muffin/common.js); never stage a conversation in pure profile — big fringes (`feathered`, `afro`,
+`longwaves`) hide the whole face from the side and from high angles: turn both people ±55° toward the camera and shoot walkers from ahead; `faceCam`'s `side` is along the character's right (for ry = +90 a positive side moves the camera to −z).
+
