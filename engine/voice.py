@@ -59,7 +59,12 @@ def kokoro_engine():
     return (lambda text, speed=1.0, steps=0: tts.generate(text, sid=5, speed=1.0)), ("rubberband=pitch=1.55:tempo=1.22:pitchq=quality,afftdn=nf=-35," + POLISH)
 
 engine = None
-if VOICE == "clone":
+# VOICE=elevenlabs (owner 2026-12-01): the passages are narrated by the owner's ElevenLabs voice "Robloxian narrator" instead of the local
+# clone. voice.py can't reach ElevenLabs itself: the first run writes out/el/passages.json (one entry per passage: file, mood, text with
+# a v4 delivery tag) and stops; the agent generates each passage with the ElevenLabs connector, downloads it to out/el/<file>, and
+# reruns voice.py, which then checks, times and masters those takes exactly like clone takes. See RUNBOOK "ElevenLabs narration".
+if VOICE == "elevenlabs": engine = "elevenlabs"; gen, chain = None, ""
+elif VOICE == "clone":
     try: gen, chain = clone_engine(); engine = "clone"
     except Exception as e: print("WARNING: voice clone unavailable, falling back to Kokoro:", e)
 if engine is None: gen, chain = kokoro_engine(); engine = "kokoro"
@@ -119,7 +124,7 @@ def asr_score(y, sr, text):
     norm = lambda s: re.sub(r"[^a-z0-9' ]", " ", re.sub(r"\d+", lambda m: num_words(int(m.group())), s.lower().replace("-", " "))).split()
     return difflib.SequenceMatcher(None, norm(text), norm(hyp)).ratio(), hyp
 
-VMODE = os.environ.get("VOICE_MODE", "passage") if engine == "clone" else "line"
+VMODE = os.environ.get("VOICE_MODE", "passage") if engine in ("clone", "elevenlabs") else "line"
 STEPS = int(os.environ.get("VOICE_STEPS", "8"))
 # delivery tags in script.txt (put on any line; applies to its whole passage): (tempo factor, gain dB). Match the voice to the scene:
 # {excited} chases/surprises, {tense} creeping danger, {slow} sad or awed beats, {soft} tender moments, {whisper} whispered lines.
@@ -252,6 +257,16 @@ if VMODE == "passage":
             for i in range(len(hg) - k):
                 if hg[i] == hg[i + k] and not any(tg[j] == tg[j + k] for j in range(len(tg) - k)): return True
         return False
+    if engine == "elevenlabs":   # takes come from ElevenLabs: list what is missing, or go on with the downloaded files
+        EL = f"{OUT}/el"; os.makedirs(EL, exist_ok=True); TAG = {"normal": "", "excited": "[excited] ", "tense": "[tense] ", "slow": "[sad, slowly] ", "soft": "[softly] ", "whisper": "[whispering] "}
+        want = [{"file": f"g{gi:03d}.mp3", "mood": delivery(g)[2], "lines": [i + 1 for i in g],
+                 "text": TAG[delivery(g)[2]] + " ".join(lines[i] for i in g)} for gi, g in enumerate(groups)]
+        json.dump(want, open(f"{EL}/passages.json", "w"), indent=1)
+        miss = [w for w in want if not os.path.exists(f"{EL}/{w['file']}") or FORCE & set(w["lines"])]
+        if miss:
+            print(f"ELEVENLABS: {len(miss)} of {len(want)} passages needed -> {EL}/passages.json "
+                  f"(generate each 'text' with voice mpMMBZUVEariL3ajku6o, model eleven_v4, 1 take; save as out/el/<file>; then rerun)")
+            raise SystemExit(3)
     pieces = [None] * len(lines); report = []
     for gi, g in enumerate(groups):
         texts = [lines[i].replace('"', '') for i in g]; text = " ".join(texts); dv = delivery(g)
@@ -259,7 +274,12 @@ if VMODE == "passage":
         if not os.path.exists(cf):   # same passage text at a different index (lines added/removed earlier): reuse that take
             import glob as _g, shutil as _sh; old = _g.glob(f"{PD}/g*_{key}.wav")
             if old: _sh.copy(old[0], cf)
-        if os.path.exists(cf) and not (FORCE & {i + 1 for i in g}):
+        if engine == "elevenlabs":
+            import librosa; y, ysr = librosa.load(f"{EL}/g{gi:03d}.mp3", sr=None, mono=True); y = clean_trim(y.astype(np.float32), ysr, rel=-48)
+            ET = float(os.environ.get("EL_TEMPO", "1.0"))   # ElevenLabs reads at a natural pace already; no speed-up by default
+            z = squeeze(to48(y, ysr, (f"atempo={ET:.3f}," if abs(ET - 1) > 1e-3 else "") + "highpass=f=70,lowpass=f=14000,aresample=48000"))
+            z = np.concatenate([z, np.zeros(int(0.12 * 48000), np.float32)]); sc, hyp = asr_score(z, 48000, text); rep = repeats(hyp, text); sf.write(cf, z, 48000)
+        elif os.path.exists(cf) and not (FORCE & {i + 1 for i in g}):
             z = sf.read(cf)[0].astype(np.float32); sc, hyp = asr_score(z, 48000, text); rep = repeats(hyp, text)
         else:
             best = None

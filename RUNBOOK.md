@@ -3,6 +3,20 @@
 Goal: one new, original **2:00–2:10** vertical (1080×1920) 3D Roblox-style story short per day, in the
 "In this world…" format (or a cold open — see step 1). New premise, new characters every day. **Narration + small sound effects, no music.**
 
+**Owner request (2026-12-01) — ElevenLabs narration for ONE episode a day (the evening run).** The owner's ElevenLabs voice "Robloxian narrator"
+(voice_id `mpMMBZUVEariL3ajku6o`, Creator plan ≈ 121k credits/month, ≈ 2.7k per episode) narrates the evening episode; the midday episode keeps the
+local clone (engine/voice.py default), whose mood prompts come from ElevenLabs clips of the same voice (tools/import_voice_refs.py) so the two match.
+Evening run, step 2 narration:
+1. `VOICE=elevenlabs python3 engine/voice.py episodes/NNN-slug` → writes `out/el/passages.json` (file, mood, lines, text with a v4 delivery tag) and exits 3.
+2. Create one ElevenLabs flow (`creative_create_flow`), then for EACH passage call `creative_generate_speech` with prompt = its `text`, voice_id
+   `mpMMBZUVEariL3ajku6o`, model_id `eleven_v4`, generations_count 1, that flow_id. Never call it twice for the same passage to retry (each call is charged);
+   a bad take is fixed by rewording the line and generating that passage once more.
+3. Get each take's `full_res_url` (`creative_get_generations` with the pending generation_id; wait a few seconds after generating) and download it:
+   `curl -sSL -o episodes/NNN-slug/out/el/gNNN.mp3 "<full_res_url>"`.
+4. Rerun `VOICE=elevenlabs python3 engine/voice.py episodes/NNN-slug` → timing.json + narration.wav as usual (QUALITY line, Whisper check). `ONLY=12` re-lists one passage.
+**Fallback:** if the ElevenLabs tools are not in the session, a download is refused (the workspace network must allow `elevenlabsusercontent.com`),
+or credits run out, narrate with the local clone as usual and say so in the final message. Never stall the episode over it.
+
 **Owner request (2026-12-01) — "the grandiose feel" of the big channels in this niche.** The owner shared a reference short (a giant crossing a cracked desert)
 and asked for: realistic environment textures, the lighting, shadows and colouring of the sets, smooth character animation, and a camera that is always moving.
 What makes that reference look expensive, and what is now built in:
