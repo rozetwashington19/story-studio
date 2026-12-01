@@ -7,7 +7,7 @@ Goal: one new, original **2:00–2:10** vertical (1080×1920) 3D Roblox-style st
 and asked for: realistic environment textures, the lighting, shadows and colouring of the sets, smooth character animation, and a camera that is always moving.
 What makes that reference look expensive, and what is now built in:
 - **60 fps (automatic, engine/render.py):** episodes render at 60 fps (was 30) over one headless browser per CPU core, so the render takes only ~30–40 min longer
-  (≈0.8 s per frame across 2 workers; a 2:05 episode ≈ 100–130 min). Ease every move (in and out) — at 60 fps linear moves and pops are easier to see.
+  (≈1.0 s per frame across 2 workers; a 2:05 episode ≈ 120–140 min). Ease every move (in and out) — at 60 fps linear moves and pops are easier to see.
   The upload master `out/final.mp4` is now crf 21 / up to 10 Mbit (≈100–150 MB, was ≈50 MB) so YouTube's re-encode keeps the textures.
   `FPS=30` / `WORKERS=1` env vars exist only for quick tests.
 - **Surface relief (automatic at q=1):** every textured set surface gets a bump map from its own texture (plank grooves, bricks, cracks, stone catch the
@@ -158,7 +158,7 @@ Never two standalones in one day while the series runs. When SERIES.md is DONE, 
 setback, a longer reveal) and on letting key moments breathe — not on padding or slower narration.
 This overrides any older length in a scheduled prompt or earlier episode. Episodes 001–003 are the old 2:20 format — copy their code patterns, not their length.
 
-Total time budget ≈ 3.75 h: setup 8 min · story 15 min · narration 12 min · shots 65 min · previews/fixes 25 min · render ~100–130 min (60 fps, 2026-12-01) · delivery 5 min.
+Total time budget ≈ 3.75 h: setup 8 min · story 15 min · narration 12 min · shots 65 min · previews/fixes 25 min · render ~120–140 min (60 fps, 2026-12-01) · delivery 5 min.
 The time saved by the shorter format goes into **quality**: fewer shots, each one richer (see §4c), and a higher-quality render.
 
 **Narrator voice:** the series is narrated in the owner's own voice, cloned locally by `engine/voice.py` from
@@ -378,7 +378,7 @@ For close-ups, also check 2–3 frames at full resolution: `python3 engine/rende
 ```
 nohup python3 engine/render.py episodes/NNN-slug video > episodes/NNN-slug/out/render.log 2>&1 &
 ```
-The render is resumable (finished 300-frame chunks are kept in out/parts/ and skipped on a re-run — if the container restarts, just run the same command again). 60 fps over one browser per CPU core (owner 2026-12-01): ≈0.8 s per frame overall with 2 workers (heavy night sets with many lights: ≈2 s) — figures after this sentence are from the old 30 fps single-browser render (≈80–120 min for 2:00–2:10). Keep the quality passes on (`q=1`, the default). Poll the log. Output: `out/final.mp4` (~50 MB).
+The render is resumable (finished 300-frame chunks are kept in out/parts/ and skipped on a re-run — if the container restarts, just run the same command again). 60 fps over one browser per CPU core (owner 2026-12-01): ≈1.0 s per frame overall with 2 workers (heavy night sets with many lights: ≈2 s) — figures after this sentence are from the old 30 fps single-browser render (≈80–120 min for 2:00–2:10). Keep the quality passes on (`q=1`, the default). Poll the log. Output: `out/final.mp4` (~50 MB).
 Sanity check: `ffprobe` duration ≈ narration duration; extract a 30-frame contact sheet and look at it.
 
 ## 6b. Custom thumbnail (mandatory — owner request 2026-11-21)
