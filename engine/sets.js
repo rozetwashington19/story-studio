@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { noise } from './avatar.js';
-import { clouds } from './clouds.js';
+import { clouds, skySun } from './clouds.js';
 
 function tex(w, h, draw, rep = [1, 1]) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
@@ -78,7 +78,8 @@ export function dayLight(S, { sunPos = [-8, 14, 10], intensity = 3.4, hemi = 0.8
   const low = golden || dusk;
   if (low) { sunPos = [sunPos[0] * 1.7, 4.2, sunPos[2] * 1.2]; area = Math.max(area, 30); }
   S.background = dusk ? T.sky('#2a2c6e', '#ff7a5a') : golden ? T.sky('#3f5fae', '#ff9e5a') : T.sky('#4f86d8', '#ffd9b0');
-  clouds(S, low ? { tint: dusk ? 0xffb0a0 : 0xffc8a0 } : undefined);
+  clouds(S, { sunDir: sunPos, ...(low ? { tint: dusk ? 0xffb0a0 : 0xffc8a0 } : {}) });
+  skySun(S, sunPos, { color: dusk ? 0xffb090 : golden ? 0xffd2a0 : 0xffffff, size: low ? 42 : 30 });
   S.fog = dusk ? new THREE.Fog(0xb87a86, 38, 120) : golden ? new THREE.Fog(0xe8a070, 40, 125) : new THREE.Fog(0xf2d2b0, 35, 105);
   S.add(new THREE.HemisphereLight(dusk ? 0x8a90d8 : 0xbcd4ff, 0x6a5040, low ? hemi * 0.42 : hemi));
   const rim = new THREE.DirectionalLight(0xffc890, low ? 2.4 : 1.6); rim.position.set(sunPos[0] * -0.6, 7, -12); S.add(rim);

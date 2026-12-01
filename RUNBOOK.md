@@ -24,6 +24,9 @@ What makes that reference look expensive, and what is now built in:
 - **Camera always moving (automatic):** on top of each shot's own move the camera now creeps toward its subject (~5 % of the distance, eased) with a small
   sideways arc, plus the handheld drift — no frame is ever static. Still give every shot its own motivated move (orbit, push-in, track, crane up);
   `S.userData.creep = 0` for tight interiors where the creep would push into a wall, `-1` for a slow pull-back reveal, `2` for a stronger push.
+- **Clouds (automatic, owner 2026-12-01 follow-up):** `clouds()` now builds soft, smooth cumulus — many round lobes on a flat base, sunlit tops, grey-blue
+  undersides, a glowing rim, haze on far ones — and `dayLight()` adds a sun disc with a halo (`skySun`). Frame some big clouds: low angles and wides with
+  lots of sky, a backlit shot toward the sun. Custom skies still call `clouds(S, { sunDir })` so the shading matches the key light.
 - **Cutting:** cut every 1–2 s (use `seg` cuts inside longer lines), alternating wide scale shots with close-ups on faces.
 
 **Owner request (2026-11-29) — "Moving forward let's also do some 'in this town' videos."** A third opener next to "In this world" and the cold open:
