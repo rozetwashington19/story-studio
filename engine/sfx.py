@@ -158,6 +158,8 @@ def clang():            # a shovel hitting something much harder than a shovel: 
 def quack(f0=560, d=0.17):   # one duck quack: nasal sawtooth falling in pitch through two formants (episode 025)
     n = int(d * SR); f = np.linspace(f0, f0 * 0.68, n); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
     return (bp(saw, 800, 1500) + 0.7 * bp(saw, 1900, 3200) + 0.15 * bp(noise(d), 1500, 4000)) * env(n, 0.012, 0.09, 3.0)
+def cluck(): return cat(quack(760, 0.06), quack(990, 0.11), gap=0.03)   # one hen cluck: two short rising nasal notes (episode 031)
+def clucks(n=4, gap=0.07): return cat(*[cat(quack(RNG.uniform(700, 820), 0.06), quack(RNG.uniform(900, 1040), 0.1), gap=0.03) for i in range(n)], gap=gap)
 def quacks(n=3, gap=0.1): return cat(*[quack(RNG.uniform(500, 640)) * (1.0 - 0.12 * i) for i in range(n)], gap=gap)   # "quack-quack-quack"
 def flock(d=2.4, n=22):       # a whole room of ducks: quacks at random times and pitches (bed, -4..-8)
     out = np.zeros(int(d * SR))
@@ -170,7 +172,7 @@ SOUNDS = {'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,
           'heartbeat': heartbeat, 'door': door, 'roofcreak': roofcreak, 'woodsteps': woodsteps, 'roomtone': roomtone, 'crowd': crowd, 'rumble': rumble,
           'splash': splash, 'glass': glass, 'bigwhoosh': bigwhoosh,
-          'whistle': whistle, 'chuff': chuff, 'hiss': hiss, 'ticktock': ticktock, 'clunk': clunk, 'breath': breath, 'clang': clang, 'quack': quack, 'quacks': quacks, 'flock': flock}
+          'whistle': whistle, 'chuff': chuff, 'hiss': hiss, 'ticktock': ticktock, 'clunk': clunk, 'breath': breath, 'clang': clang, 'quack': quack, 'quacks': quacks, 'flock': flock, 'cluck': cluck, 'clucks': clucks}
 
 # Owner feedback (2026-11-17): effects must stay subtle background sounds that never cover the narrator.
 HOUSE_DB = -11.0      # owner 2026-11-25: +3 dB; owner 2026-11-27: +3 dB more ("increase the sound effects volume a bit more") — still under the voice — cue loudness relative to the narration's speech RMS (between lines: clearly audible)
