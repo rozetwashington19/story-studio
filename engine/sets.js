@@ -76,10 +76,10 @@ function repeatMat(t, rx, ry, extra = {}) { const c = t.clone(); c.repeat.set(rx
 // exteriors, reveals and climaxes; plain dayLight stays for ordinary midday scenes.
 export function dayLight(S, { sunPos = [-8, 14, 10], intensity = 3.4, hemi = 0.85, area = 18, golden = false, dusk = false } = {}) {
   const low = golden || dusk;
-  if (low) { sunPos = [sunPos[0] * 1.7, 4.2, sunPos[2] * 1.2]; area = Math.max(area, 30); }
+  if (low) { sunPos = [sunPos[0] * 1.7, 2.7, sunPos[2] * 1.2]; area = Math.max(area, 30); }
   S.background = dusk ? T.sky('#2a2c6e', '#ff7a5a') : golden ? T.sky('#3f5fae', '#ff9e5a') : T.sky('#4f86d8', '#ffd9b0');
   clouds(S, { sunDir: sunPos, ...(low ? { tint: dusk ? 0xffb0a0 : 0xffc8a0 } : {}) });
-  skySun(S, sunPos, { color: dusk ? 0xffb090 : golden ? 0xffd2a0 : 0xffffff, size: low ? 42 : 30 });
+  skySun(S, sunPos, { color: dusk ? 0xffa070 : golden ? 0xffd090 : 0xfff6e6, size: low ? 44 : 34, glow: low ? 1.25 : 1 });
   S.fog = dusk ? new THREE.Fog(0xb87a86, 38, 120) : golden ? new THREE.Fog(0xe8a070, 40, 125) : new THREE.Fog(0xf2d2b0, 35, 105);
   S.add(new THREE.HemisphereLight(dusk ? 0x8a90d8 : 0xbcd4ff, 0x6a5040, low ? hemi * 0.42 : hemi));
   const rim = new THREE.DirectionalLight(0xffc890, low ? 2.4 : 1.6); rim.position.set(sunPos[0] * -0.6, 7, -12); S.add(rim);

@@ -23,6 +23,8 @@ void main(){ vec3 n=normalize(vN);
   float k=clamp(0.05+0.45*h+0.6*lit*up, 0.0, 1.0); vec3 c=mix(under, top, k*k*(3.0-2.0*k));
   float fr=pow(1.0-clamp(dot(n,normalize(vV)),0.0,1.0),2.6);        // fresnel: the bright, slightly see-through rim on every lobe
   c=mix(c, rimCol, fr*0.6);
+  float toward=pow(max(dot(-normalize(vV),normalize(sunDir)),0.0),10.0);   // looking toward the sun: edges light up (silver lining), lobes glow through
+  c+= vec3(1.0,0.9,0.75)*(fr*0.9+0.04)*toward;
   c=mix(c, haze, hazeAmt);                                          // aerial haze: far clouds melt into the sky
   gl_FragColor=vec4(c, opacity*(1.0-fr*0.18)); }`;
 
@@ -62,16 +64,25 @@ export function clouds(S, { n = 14, y = [20, 42], z = [-55, -140], x = 130, size
   return { group: all.map(c => c.g), update: tick };
 }
 
-// skySun(S, dir, { color, size }) — a glowing sun disc with a soft halo far along `dir` (owner 2026-12-01, reference short shows the sun in the sky).
-// dayLight() adds one automatically; it only shows when the camera looks toward the sun.
-let sunTex = null;
-function sunTexture() { if (sunTex) return sunTex; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  g.addColorStop(0, 'rgba(255,255,250,1)'); g.addColorStop(0.16, 'rgba(255,252,235,1)'); g.addColorStop(0.2, 'rgba(255,240,210,0.55)');
-  g.addColorStop(0.45, 'rgba(255,225,180,0.16)'); g.addColorStop(1, 'rgba(255,220,170,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-  sunTex = new THREE.CanvasTexture(c); sunTex.colorSpace = THREE.SRGBColorSpace; return sunTex; }
-export function skySun(S, dir, { color = 0xffffff, size = 34, dist = 240 } = {}) {
-  const d = new THREE.Vector3(...dir).normalize();
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexture(), color, fog: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending }));
-  sp.position.copy(d.multiplyScalar(dist)); sp.scale.setScalar(size); sp.renderOrder = -1; S.add(sp); return sp;
+// skySun(S, dir, { color, size, glow }) — the sun in the sky (owner 2026-12-01, reference short): a crisp creamy disc with a bright core, a soft halo,
+// and a big warm glow that tints the sky around it (blue sky turns beige near the sun). Everything sits far along `dir`, so clouds pass in
+// front of it and catch a bright silver lining. dayLight() adds one automatically; it only shows when the camera looks toward the sun —
+// for a backlit hero shot give dayLight a sunPos with negative z (in front of the camera) or aim the camera at it.
+function radial(stops, n = 512) { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d');
+  const g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, n, n);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+let discTex = null, glowTex = null;
+function texes() {
+  if (!discTex) discTex = radial([[0, 'rgba(255,255,252,1)'], [0.3, 'rgba(255,253,244,1)'], [0.4, 'rgba(255,248,228,1)'], [0.44, 'rgba(255,240,210,0.6)'],
+    [0.52, 'rgba(255,232,195,0.22)'], [0.75, 'rgba(255,225,185,0.07)'], [1, 'rgba(255,220,180,0)']]);
+  if (!glowTex) glowTex = radial([[0, 'rgba(255,236,205,0.75)'], [0.12, 'rgba(255,228,190,0.5)'], [0.35, 'rgba(255,215,170,0.2)'], [0.65, 'rgba(255,205,160,0.06)'], [1, 'rgba(255,200,150,0)']]);
+  return [discTex, glowTex]; }
+export function skySun(S, dir, { color = 0xffffff, size = 30, glow = 1, dist = 240 } = {}) {
+  const [dt, gt] = texes(); const d = new THREE.Vector3(...dir).normalize();
+  const mk = (tex, sc, col, op, ro, add) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, opacity: op, fog: false, depthWrite: false,
+      transparent: true, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, toneMapped: true }));
+    sp.position.copy(d.clone().multiplyScalar(dist + ro)); sp.scale.setScalar(sc); sp.renderOrder = -2 + ro * 0.001; S.add(sp); return sp; };
+  const sky = mk(gt, size * 9, new THREE.Color(color).lerp(new THREE.Color(0xffd8a8), 0.4), 0.85 * glow, 20, false);   // wide warm sky glow (behind)
+  const disc = mk(dt, size, new THREE.Color(color).multiplyScalar(2.6), 1, 0, true);                                                                     // the disc + halo
+  return { disc, sky };
 }
