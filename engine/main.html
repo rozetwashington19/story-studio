@@ -29,12 +29,12 @@ const cam=new THREE.PerspectiveCamera(40,W/H,0.1,300);
 // ---- quality (q=0 for fast drafts) ----
 // Defaults chosen by benchmark (software GL): SMAA + DOF + rim light + handheld ≈ +0.6 s/frame. IBL (+0.9 s, flattens mood),
 // GTAO (+2.4 s, halo artifacts) and MSAA (+2 s) are off by default; enable per render with ?ibl=1&ao=1&msaa=4.
-const Q=+(q.get('q')??1), IBL=+(q.get('ibl')??0), AO=+(q.get('ao')??0), DOF=+(q.get('dof')??Q), RIM=+(q.get('rim')??Q);
+const Q=+(q.get('q')??1), RELIEF=+(q.get('relief')??(+(q.get('q')??1))), CREEP=+(q.get('creep')??(+(q.get('q')??1))), IBL=+(q.get('ibl')??0), AO=+(q.get('ao')??0), DOF=+(q.get('dof')??Q), RIM=+(q.get('rim')??Q);
 const envTex=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;   // soft studio IBL: fills shadows, adds specular
 const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType,samples:+(q.get('msaa')??0)});      // MSAA inside the composer (clean edges)
 const comp=new EffectComposer(R,rt); const rp=new RenderPass(null,cam); comp.addPass(rp);
 const ao=AO?new GTAOPass(null,cam,W,H):null; if(ao){ ao.updateGtaoMaterial({radius:0.6,distanceExponent:1.4,thickness:1.2,scale:1.0,samples:12}); ao.blendIntensity=0.85; comp.addPass(ao); }
-const bokeh=DOF?new BokehPass(null,cam,{focus:10,aperture:0,maxblur:0.008}):null; if(bokeh) comp.addPass(bokeh);
+const bokeh=DOF?new BokehPass(null,cam,{focus:10,aperture:0,maxblur:0.014}):null; if(bokeh) comp.addPass(bokeh);
 const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.2,0.5,0.9); comp.addPass(bloom);
 comp.addPass(new OutputPass());
 if(+(q.get('smaa')??Q)) comp.addPass(new SMAAPass(W,H));   // cheap edge anti-aliasing (MSAA is ~2x slower in software GL)
@@ -89,25 +89,39 @@ function enhance(S){
   if(Q&&S.userData.faceFill!==false){ const night=look==='night'; faceL=new THREE.PointLight(night?0xc8d6ff:0xffecd8,(night?3.5:4.5)*(+S.userData.faceFill||1),13,1.6); S.add(faceL); } else faceL=null;
   if(IBL&&!S.environment){ S.environment=envTex; S.environmentIntensity= look==='night'?0.12:0.32; }
   S.traverse(o=>{ if(o.isDirectionalLight&&o.castShadow){ o.shadow.mapSize.set(2048,2048); o.shadow.radius=3; o.shadow.map?.dispose(); o.shadow.map=null; }
-    if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&o.material.envMapIntensity===1&&!o.userData.avatar) o.material.envMapIntensity=0.8; });
+    if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&o.material.envMapIntensity===1&&!o.userData.avatar) o.material.envMapIntensity=0.8;
+    // surface relief (owner 2026-12-01, reference video): every textured set surface gets a bump map from its own texture, so planks,
+    // bricks, cracks and stone read as real grooves that catch the light instead of printed-on colour. Characters keep the smooth plastic look.
+    // S.userData.relief = 0 turns it off, 2 doubles it; a material with its own bumpMap/normalMap is left alone.
+    const RF=S.userData.relief??RELIEF;
+    if(RF&&o.isMesh&&!isAvatarPart(o)) for(const m of [].concat(o.material)){ if(m&&m.isMeshStandardMaterial&&m.map&&!m.bumpMap&&!m.normalMap&&!m.transparent&&!m.userData.noRelief){
+      m.bumpMap=m.map; m.bumpScale=3.4*RF; m.roughness=Math.max(m.roughness??1,0.55); m.needsUpdate=true; } } });
 }
 // handheld camera: tiny deterministic drift so no frame is perfectly static (cinematic feel)
 function handheld(t,i){ const n=(a,b)=>Math.sin(t*a+i*1.7)*0.6+Math.sin(t*b+i*3.1)*0.4;
   cam.rotateX(n(0.9,2.3)*0.0035); cam.rotateY(n(0.7,1.9)*0.0035); cam.rotateZ(n(0.5,1.3)*0.0025); }
+// camera creep (owner 2026-12-01, reference video: "the camera always moving its position"): on top of the shot's own move, the camera
+// drifts slowly toward its target (a slow push-in, eased) plus a tiny sideways arc, so even a locked-off line never holds a static frame.
+// ~5% of the camera-subject distance over the shot. S.userData.creep = 0 off (e.g. tight interiors), -1 = slow pull-back, 2 = stronger.
+function creep(lt,dur,i){ const tg=cam.userData.target; const k=S.userData.creep??1; if(!tg||!k||S.userData.handheld===false) return;
+  const p=Math.min(1,lt/Math.max(dur,0.5)), e=p*p*(3-2*p); const d=tg.clone().sub(cam.position); const dist=d.length(); if(dist<1.2) return;
+  const side=new THREE.Vector3(-d.z,0,d.x).normalize(); const arc=(i%2?1:-1)*0.025*dist*k*(e-0.5);
+  cam.position.addScaledVector(d.normalize(),0.05*dist*k*e).addScaledVector(side,arc); cam.lookAt(tg); }
 function focusDOF(){ if(!bokeh) return; const tg=cam.userData.target; const lens=12/Math.tan(cam.fov*Math.PI/360);
-  if(!tg||lens<30||S.userData.dof===false){ bokeh.uniforms.aperture.value=0; bokeh.enabled=false; return; }
-  bokeh.enabled=true; bokeh.uniforms.focus.value=cam.position.distanceTo(tg); bokeh.uniforms.aperture.value=Math.min(1,(lens-28)/12)*0.0005*(S.userData.dofScale??1); }
+  if(!tg||lens<28||S.userData.dof===false){ bokeh.uniforms.aperture.value=0; bokeh.enabled=false; return; }
+  bokeh.enabled=true; bokeh.uniforms.focus.value=cam.position.distanceTo(tg); bokeh.uniforms.aperture.value=Math.min(1.4,(lens-26)/10)*0.0009*(S.userData.dofScale??1); }   // owner 2026-12-01: stronger, film-like background blur on mediums and close-ups
 function disposeScene(s){ s.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
 // facial animation (owner 2026-11-25): every avatar blinks every ~2.5-5 s (0.14 s, deterministic per name) and flaps its mouth at
 // syllable rate while its pose includes talk() (pose key 'mouth' > 0.3). Off with ?blink=0 (thumbnails/lineups) or S.userData.faceAnim = false.
 const BLINK=+(q.get('blink')??1);
+function isAvatarPart(o){ for(let p=o;p;p=p.parent){ if(p.__avatar||p.userData?.avatar) return true; } return false; }
 function faceAnim(t,i){ if(S.userData.faceAnim===false) return; S.traverse(o=>{ const A=o.__avatar; if(!A||!A.anim) return;
   const per=2.6+A.blinkSeed*2.4, ph=((t+A.blinkSeed*7.3+i*0.37)%per); const b=BLINK&&(ph<0.14||(A.blinkSeed>0.6&&Math.abs(ph-0.32)<0.07));
   const m=A.talkK>0.3&&(Math.sin(t*13.5+A.blinkSeed*9)+0.6*Math.sin(t*21.7+A.blinkSeed*4))>0.35; A.anim(b,m); }); }
 window.setSpans=(sp)=>{window.SPANS=sp;};
 window.renderShot=(i,lt,dur)=>{
   if(i!==cur){ if(S) disposeScene(S); S=new THREE.Scene(); cam.userData.target=null; upd=SHOTS[i](S,cam); enhance(S); cur=i; }
-  cam.userData.target=null; upd(lt,dur); (S.userData.tickers||[]).forEach(f=>f(lt)); faceAnim(lt,i); if(Q&&S.userData.handheld!==false) handheld(lt,i); placeRim(); placeFace(); focusDOF(); rp.scene=S; if(ao){ao.scene=S;} if(bokeh){bokeh.scene=S;} gp.uniforms.time.value=lt+i*7.3; gp.uniforms.comp.value=COMP*(S.userData.comp??1); gp.uniforms.night.value=S.userData.look==='night'?1:0; gp.uniforms.flash.value=S.userData.look==='flash'?1:0; comp.render(); return cv.toDataURL('image/jpeg',0.93);
+  cam.userData.target=null; upd(lt,dur); (S.userData.tickers||[]).forEach(f=>f(lt)); faceAnim(lt,i); if(CREEP) creep(lt,dur,i); if(Q&&S.userData.handheld!==false) handheld(lt,i); placeRim(); placeFace(); focusDOF(); rp.scene=S; if(ao){ao.scene=S;} if(bokeh){bokeh.scene=S;} gp.uniforms.time.value=lt+i*7.3; gp.uniforms.comp.value=COMP*(S.userData.comp??1); gp.uniforms.night.value=S.userData.look==='night'?1:0; gp.uniforms.flash.value=S.userData.look==='flash'?1:0; comp.render(); return cv.toDataURL('image/jpeg',0.97);
 };
 window.clipsAt=(i,lt,dur)=>{ if(i!==cur){ if(S) disposeScene(S); S=new THREE.Scene(); upd=SHOTS[i](S,cam); cur=i; } upd(lt,dur); return findClips(S); };
 window.NSHOTS=SHOTS.length; window.ready=true;

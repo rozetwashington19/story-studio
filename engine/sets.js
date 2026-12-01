@@ -71,15 +71,21 @@ export function box(scene, [w, h, d], [x, y, z], mat, { r = 0.03, cast = true, r
 function repeatMat(t, rx, ry, extra = {}) { const c = t.clone(); c.repeat.set(rx, ry); c.needsUpdate = true; return std({ map: c, ...extra }); }
 
 // ---------- lighting ----------
-export function dayLight(S, { sunPos = [-8, 14, 10], intensity = 3.4, hemi = 0.85, area = 18 } = {}) {
-  S.background = T.sky('#4f86d8', '#ffd9b0'); clouds(S);
-  S.fog = new THREE.Fog(0xf2d2b0, 35, 105);
-  S.add(new THREE.HemisphereLight(0xbcd4ff, 0x6a5040, hemi));
-  const rim = new THREE.DirectionalLight(0xffc890, 1.6); rim.position.set(sunPos[0] * -0.6, 7, -12); S.add(rim);
-  const fill = new THREE.DirectionalLight(0x9ab8ff, 0.35); fill.position.set(8, 4, 10); S.add(fill);
-  sunPos = [sunPos[0], sunPos[1] * 0.72, sunPos[2]];
-  const sun = new THREE.DirectionalLight(0xffdcae, intensity); sun.position.set(...sunPos); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02;
+// dayLight(S, { golden: true }) / { dusk: true } (owner 2026-12-01, reference video): a low sun near the horizon for long, soft shadows
+// stretching across the ground, a warm-to-violet sky gradient and warm haze that fades the distance — the "epic" look. Use it for
+// exteriors, reveals and climaxes; plain dayLight stays for ordinary midday scenes.
+export function dayLight(S, { sunPos = [-8, 14, 10], intensity = 3.4, hemi = 0.85, area = 18, golden = false, dusk = false } = {}) {
+  const low = golden || dusk;
+  if (low) { sunPos = [sunPos[0] * 1.7, 4.2, sunPos[2] * 1.2]; area = Math.max(area, 30); }
+  S.background = dusk ? T.sky('#2a2c6e', '#ff7a5a') : golden ? T.sky('#3f5fae', '#ff9e5a') : T.sky('#4f86d8', '#ffd9b0');
+  clouds(S, low ? { tint: dusk ? 0xffb0a0 : 0xffc8a0 } : undefined);
+  S.fog = dusk ? new THREE.Fog(0xb87a86, 38, 120) : golden ? new THREE.Fog(0xe8a070, 40, 125) : new THREE.Fog(0xf2d2b0, 35, 105);
+  S.add(new THREE.HemisphereLight(dusk ? 0x8a90d8 : 0xbcd4ff, 0x6a5040, low ? hemi * 0.42 : hemi));
+  const rim = new THREE.DirectionalLight(0xffc890, low ? 2.4 : 1.6); rim.position.set(sunPos[0] * -0.6, 7, -12); S.add(rim);
+  const fill = new THREE.DirectionalLight(0x9ab8ff, low ? 0.22 : 0.35); fill.position.set(8, 4, 10); S.add(fill);
+  if (!low) sunPos = [sunPos[0], sunPos[1] * 0.72, sunPos[2]];
+  const sun = new THREE.DirectionalLight(dusk ? 0xff8a50 : golden ? 0xffa860 : 0xffdcae, low ? intensity * 1.35 : intensity); sun.position.set(...sunPos); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; if (low) sun.shadow.radius = 4;
   Object.assign(sun.shadow.camera, { left: -area, right: area, top: area, bottom: -area, near: 0.5, far: 80 }); S.add(sun); S.add(sun.target);
   return sun;
 }

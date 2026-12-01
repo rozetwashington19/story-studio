@@ -3,6 +3,29 @@
 Goal: one new, original **2:00–2:10** vertical (1080×1920) 3D Roblox-style story short per day, in the
 "In this world…" format (or a cold open — see step 1). New premise, new characters every day. **Narration + small sound effects, no music.**
 
+**Owner request (2026-12-01) — "the grandiose feel" of the big channels in this niche.** The owner shared a reference short (a giant crossing a cracked desert)
+and asked for: realistic environment textures, the lighting, shadows and colouring of the sets, smooth character animation, and a camera that is always moving.
+What makes that reference look expensive, and what is now built in:
+- **60 fps (automatic, engine/render.py):** episodes render at 60 fps (was 30) over one headless browser per CPU core, so the render takes only ~30–40 min longer
+  (≈0.8 s per frame across 2 workers; a 2:05 episode ≈ 100–130 min). Ease every move (in and out) — at 60 fps linear moves and pops are easier to see.
+  The upload master `out/final.mp4` is now crf 21 / up to 10 Mbit (≈100–150 MB, was ≈50 MB) so YouTube's re-encode keeps the textures.
+  `FPS=30` / `WORKERS=1` env vars exist only for quick tests.
+- **Surface relief (automatic at q=1):** every textured set surface gets a bump map from its own texture (plank grooves, bricks, cracks, stone catch the
+  light). Characters keep the smooth plastic look. So texture EVERY large surface (`repeatMat(T.…)`) — a flat colour gets no relief. Use cracked/rocky/
+  weathered textures for ground and walls where the story allows. `S.userData.relief = 0 | 2` per shot.
+- **Golden hour / dusk (new presets):** `dayLight(S, { golden: true })` or `{ dusk: true }` = low sun near the horizon, long shadows across the ground,
+  warm-to-violet sky gradient, tinted clouds and warm haze that fades the distance. Use one of them for most exteriors, every reveal and every climax;
+  plain midday `dayLight` only when the story needs ordinary daytime. Night stays night. Put a big silhouette (tower, giant, tree, mountain) against the sky gradient.
+- **Shadows as storytelling:** low sun = long shadows. Stage at least one shot per episode where a shadow does the work (something huge's shadow falling
+  over the narrator, a crowd's shadows stretching across the ground).
+- **Scale shots:** at least 3 per episode — a low angle from the ground looking up at something huge, a tiny figure in a vast landscape (lens 18–22,
+  horizon low), a crowd of 15+ background avatars. Size and emptiness are a big part of the "epic" feel.
+- **Depth of field (automatic, stronger):** mediums and close-ups (lens ≥ 28) now blur the background like a real lens. Aim camPath's look-at at the eyes.
+- **Camera always moving (automatic):** on top of each shot's own move the camera now creeps toward its subject (~5 % of the distance, eased) with a small
+  sideways arc, plus the handheld drift — no frame is ever static. Still give every shot its own motivated move (orbit, push-in, track, crane up);
+  `S.userData.creep = 0` for tight interiors where the creep would push into a wall, `-1` for a slow pull-back reveal, `2` for a stronger push.
+- **Cutting:** cut every 1–2 s (use `seg` cuts inside longer lines), alternating wide scale shots with close-ups on faces.
+
 **Owner request (2026-11-29) — "Moving forward let's also do some 'in this town' videos."** A third opener next to "In this world" and the cold open:
 `pick_mode.py` now rolls OPENER = `in-this-town` | `in-this-world` | `cold-open` (about a third each, never the one the previous episode used).
 - **in-this-town:** line 2 starts "In this town," + the rule (still ≤ 9 words after it, e.g. "In this town, nobody is allowed to whistle."). The rule belongs to ONE odd little town, not the whole world:
@@ -129,7 +152,7 @@ Never two standalones in one day while the series runs. When SERIES.md is DONE, 
 setback, a longer reveal) and on letting key moments breathe — not on padding or slower narration.
 This overrides any older length in a scheduled prompt or earlier episode. Episodes 001–003 are the old 2:20 format — copy their code patterns, not their length.
 
-Total time budget ≈ 3.75 h: setup 8 min · story 15 min · narration 12 min · shots 65 min · previews/fixes 25 min · render ~80–120 min · delivery 5 min.
+Total time budget ≈ 3.75 h: setup 8 min · story 15 min · narration 12 min · shots 65 min · previews/fixes 25 min · render ~100–130 min (60 fps, 2026-12-01) · delivery 5 min.
 The time saved by the shorter format goes into **quality**: fewer shots, each one richer (see §4c), and a higher-quality render.
 
 **Narrator voice:** the series is narrated in the owner's own voice, cloned locally by `engine/voice.py` from
@@ -293,7 +316,7 @@ Split into `shots_a.js` / `shots_b.js` if long. Lessons learned (follow these):
 
 ## 4c. Cinematic quality (mandatory — this is where the extra time goes)
 The renderer now adds automatically (engine/main.html, `q=1`): SMAA anti-aliasing, a rim light behind the subject (edge highlights),
-depth of field on lenses ≥ 30 (focus = the camPath look-at point, so aim it at the face), and a subtle handheld drift.
+depth of field on lenses ≥ 28 (focus = the camPath look-at point, so aim it at the face), a subtle handheld drift, a slow camera creep and surface relief on textured sets (see the 2026-12-01 block at the top).
 Per scene you can tune: `S.userData.rimIntensity`, `S.userData.rim = false`, `S.userData.dofScale` (2 = stronger blur), `S.userData.dof = false`,
 `S.userData.handheld = false` (for locked-off shots). Optional, slower: `&ibl=1` (flatter), `&ao=1` (+2.4 s/frame), `&msaa=4` (+2 s/frame).
 Your job per shot:
@@ -349,7 +372,7 @@ For close-ups, also check 2–3 frames at full resolution: `python3 engine/rende
 ```
 nohup python3 engine/render.py episodes/NNN-slug video > episodes/NNN-slug/out/render.log 2>&1 &
 ```
-The render is resumable (finished 300-frame chunks are kept in out/parts/ and skipped on a re-run — if the container restarts, just run the same command again). ≈2.0–2.3 s per frame with the quality passes (rainy night sets with many lights: ≈4.5 s) (≈80–120 min for 2:00–2:10). Keep the quality passes on (`q=1`, the default). Poll the log. Output: `out/final.mp4` (~50 MB).
+The render is resumable (finished 300-frame chunks are kept in out/parts/ and skipped on a re-run — if the container restarts, just run the same command again). 60 fps over one browser per CPU core (owner 2026-12-01): ≈0.8 s per frame overall with 2 workers (heavy night sets with many lights: ≈2 s) — figures after this sentence are from the old 30 fps single-browser render (≈80–120 min for 2:00–2:10). Keep the quality passes on (`q=1`, the default). Poll the log. Output: `out/final.mp4` (~50 MB).
 Sanity check: `ffprobe` duration ≈ narration duration; extract a 30-frame contact sheet and look at it.
 
 ## 6b. Custom thumbnail (mandatory — owner request 2026-11-21)

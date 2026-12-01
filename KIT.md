@@ -81,7 +81,7 @@ Shared materials: `shadowMatWall`, `shadowMatFloor` (clone one to fade a single 
 offsetting Groups (e.g. x = ±200) and cutting between them (see 001 line 49).
 
 ## Sets (each adds geometry + lights to S)
-Day exteriors: `dayLight(S,{sunPos,intensity})` + `street(S,{farBuildings})`, `wall(S, brickColor)` (brick wall, front z=-2.5),
+Day exteriors: `dayLight(S,{sunPos,intensity})` (`golden: true` / `dusk: true` = low sun, long shadows, warm haze — the default look for exteriors since 2026-12-01) + `street(S,{farBuildings})`, `wall(S, brickColor)` (brick wall, front z=-2.5),
 `bakery`, `field` (soccer), `backyard` (fence front z≈-4.75, picnic blanket), `ocean` (returns airplane).
 Interiors: `room(S,{w,d,h,wallCol,floorTex,zBack})`, `classroom(S,desks)`, `dining`, `kitchen` (dining + fridge),
 `kidRoomDay`, `hallway` (lockers), `stage` (spelling bee), `cafeteria`, `bus`, `airport`.
