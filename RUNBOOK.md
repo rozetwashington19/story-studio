@@ -176,7 +176,7 @@ Total time budget ≈ 3.75 h: setup 8 min · story 15 min · narration 12 min ·
 The time saved by the shorter format goes into **quality**: fewer shots, each one richer (see §4c), and a higher-quality render.
 
 **Narrator voice:** the series is narrated in the owner's own voice, cloned locally by `engine/voice.py` from
-`engine/voice/narrator_ref.wav`. Never replace or edit that reference. Pace is deliberately relaxed (owner: "don't make it
+`engine/voice/narrator_ref.wav` + per-mood `narrator_ref_<mood>.wav` — since 2026-12-01 these are clips of the owner's ElevenLabs voice "Robloxian narrator" (the owner asked the local voice to mimic it; the previous reference is kept as `narrator_ref_orig.wav`). Never replace or edit them except with `tools/import_voice_refs.py` at the owner's request. Pace is deliberately relaxed (owner: "don't make it
 too fast") — keep `VOICE_TEMPO` at its default 1.08. The Kokoro fallback is used only if the clone model fails; if that
 happens, say so in the final message.
 Long renders: run them in the background with `nohup … &` and poll the log with `sleep 590; tail -1 log` in
