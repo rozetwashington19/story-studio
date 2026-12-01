@@ -14,6 +14,10 @@ Evening run, step 2 narration:
 3. Get each take's `full_res_url` (`creative_get_generations` with the pending generation_id; wait a few seconds after generating) and download it:
    `curl -sSL -o episodes/NNN-slug/out/el/gNNN.mp3 "<full_res_url>"`.
 4. Rerun `VOICE=elevenlabs python3 engine/voice.py episodes/NNN-slug` → timing.json + narration.wav as usual (QUALITY line, Whisper check). `ONLY=12` re-lists one passage.
+5. **Daily voice training (owner 2026-12-01: "keep training it each day till it sounds perfect"):** right after step 4, run
+   `python3 tools/voice_train.py episodes/NNN-slug` (≈5–10 min, no credits; run it with nohup while you write shots). It banks this episode's ElevenLabs
+   takes in engine/voice/bank/, tests them as the local voice's mood references, keeps any that sound closer to ElevenLabs (speaker similarity), and logs
+   the scores in engine/voice/TRAINING.md. Commit engine/voice/ (references, bank, TRAINING.md) with the episode, and quote the day's scores in the final message.
 **Fallback:** if the ElevenLabs tools are not in the session, a download is refused (the workspace network must allow `elevenlabsusercontent.com`),
 or credits run out, narrate with the local clone as usual and say so in the final message. Never stall the episode over it.
 

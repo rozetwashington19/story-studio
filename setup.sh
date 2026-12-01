@@ -17,6 +17,7 @@ if [ ! -f ~/models/sherpa-onnx-whisper-base.en/base.en-encoder.int8.onnx ]; then
   curl -sSL -o /tmp/wh.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2
   tar xjf /tmp/wh.tar.bz2 -C ~/models && rm /tmp/wh.tar.bz2
 fi
+[ -f ~/models/wespeaker_en_voxceleb_resnet34.onnx ] || curl -sSL -o ~/models/wespeaker_en_voxceleb_resnet34.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34.onnx   # voice training (tools/voice_train.py)
 pip install --break-system-packages -q librosa scipy 2>&1 | grep -v -i warn || true
 command -v ffmpeg >/dev/null || { echo "ffmpeg missing"; exit 1; }
 ls /usr/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser 2>/dev/null | head -1 || python3 -m playwright install chromium
