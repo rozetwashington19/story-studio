@@ -27,6 +27,9 @@ What makes that reference look expensive, and what is now built in:
 - **Clouds (automatic, owner 2026-12-01 follow-up):** `clouds()` now builds soft, smooth cumulus — many round lobes on a flat base, sunlit tops, grey-blue
   undersides, a glowing rim, haze on far ones — and `dayLight()` adds the sun (`skySun`): a glowing disc plus a wide warm glow that turns the sky beige around it; clouds in front of it get a bright silver lining. With `golden`/`dusk` it sits low near the horizon, under the cloud band — aim one or two shots per episode toward it (backlit silhouettes, a hero shot against the sunset): give `dayLight` a `sunPos` with negative z so the sun is in front of the camera. Frame some big clouds: low angles and wides with
   lots of sky, a backlit shot toward the sun. Custom skies still call `clouds(S, { sunDir })` so the shading matches the key light.
+- **Walk / run cycles (automatic, owner 2026-12-01 follow-up):** `walk()` now moves the whole body (weight at each footfall, arms trailing the legs,
+  torso twist and sway, head counter-turn, a smooth dip instead of a hop); strides with amp > 34 blend toward a run. New `run(t, speed, amp)` = full sprint
+  (strong lean, big arm pump) — use it for every chase/escape instead of a fast walk. Still match speed to distance (no foot sliding).
 - **Cutting:** cut every 1–2 s (use `seg` cuts inside longer lines), alternating wide scale shots with close-ups on faces.
 
 **Owner request (2026-11-29) — "Moving forward let's also do some 'in this town' videos."** A third opener next to "In this world" and the cold open:

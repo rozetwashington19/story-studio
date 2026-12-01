@@ -401,10 +401,25 @@ export function idle(t, k = 1, seed = 0) {
   return { bob: Math.sin(t * 3 + seed) * 0.035 * k, rUp: Math.sin(t * 1.7 + seed) * 2 * k, lUp: Math.sin(t * 1.9 + seed + 1) * 2 * k,
            tilt: Math.sin(t * 1.3 + seed) * 3 * k, turn: Math.sin(t * 0.9 + seed) * 4 * k };
 }
+// walk / run cycles (owner 2026-12-01, reference short: "the way the arms and legs animate"). Same signature as before, but the body now moves
+// with the steps instead of a rigid pendulum: legs linger a moment at each footfall (weight), arms trail the legs slightly (follow-through)
+// and hang a little away from the body, the torso twists against the hips and sways over the stance leg, the head counter-turns to keep
+// its gaze steady, and the bob is a smooth dip on each footfall instead of a hop. Bigger strides (amp > 34) blend toward a run: more lean,
+// bigger arm pump, higher bounce. Everything is additive-friendly (episodes keep layering lean/rUp/turn on top with addPose).
 export function walk(t, speed = 1, amp = 38) {
-  const s = Math.sin(t * 8 * speed);
-  return { rLeg: s * amp, lLeg: -s * amp, rFwd: -s * amp * 0.9, lFwd: s * amp * 0.9, bob: Math.abs(Math.cos(t * 8 * speed)) * 0.12 };
+  const ph = t * 8 * speed, s = Math.sin(ph), a = Math.sin(ph - 0.38);
+  const plant = x => Math.sign(x) * Math.pow(Math.abs(x), 0.78);      // linger near the extremes = weight on the planted foot
+  const r = Math.min(1, Math.max(0, (amp - 30) / 14));                // 0 = walk ... 1 = run
+  const leg = plant(s) * amp, arm = plant(a) * amp * (0.78 + 0.45 * r), k = amp / 38;
+  const dip = (1 + Math.cos(2 * ph)) / 2;                               // 0 at each footfall (legs apart), 1 when passing
+  return { rLeg: leg, lLeg: -leg, rFwd: -arm, lFwd: arm,
+    rUp: 4 + 3 * Math.abs(a) + 4 * r, lUp: 4 + 3 * Math.abs(a) + 4 * r,
+    bob: dip * (0.07 + 0.09 * r) * Math.min(1.3, k),
+    lean: 2 + 9 * r, bodyTurn: -s * (4 + 3 * r) * k, bodyTilt: Math.cos(ph) * (2 - r),
+    turn: s * 3 * k, nod: (1 - dip) * (1.5 + 2 * r) };
 }
+// run(t, speed, amp): a full sprint — strong forward lean, big arm pump, bounding stride. Use for chases and escapes.
+export function run(t, speed = 1.7, amp = 46) { return walk(t, speed, amp); }
 
 // flattened silhouette of an avatar. mode 'wall' (flat on a plane facing +Z) or 'floor'
 export function makeShadow(opts, mode = 'wall') {
