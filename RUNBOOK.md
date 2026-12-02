@@ -18,6 +18,7 @@ Evening run, step 2 narration:
    `python3 tools/voice_train.py episodes/NNN-slug` (≈5–10 min, no credits; run it with nohup while you write shots). It banks this episode's ElevenLabs
    takes in engine/voice/bank/, tests them as the local voice's mood references, keeps any that sound closer to ElevenLabs (speaker similarity), and logs
    the scores in engine/voice/TRAINING.md. Commit engine/voice/ (references, bank, TRAINING.md) with the episode, and quote the day's scores in the final message.
+**Length with ElevenLabs (measured on episode 032):** the ElevenLabs voice reads at ≈2.8 words/s (the clone: ≈4), so an evening script needs only ≈370–380 words / 45–50 lines for 2:00–2:10 (409 words came out at 146 s). `EL_TEMPO` (default 1.0; 032 used 1.09) trims a few seconds without touching the takes. `creative_get_flow_run_status` with all session_ids returns every take's URL in one call.
 **Fallback:** if the ElevenLabs tools are not in the session, a download is refused (the workspace network must allow `elevenlabsusercontent.com`),
 or credits run out, narrate with the local clone as usual and say so in the final message. Never stall the episode over it.
 
