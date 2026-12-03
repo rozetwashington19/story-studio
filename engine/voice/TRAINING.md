@@ -13,3 +13,9 @@ Similarity of the local voice to the owner's ElevenLabs voice (1.0 = identical s
 - tense: 0.904 (kept; best candidate didn't beat it)
 - excited: 0.911 (kept; best candidate didn't beat it)
 - soft: 0.848 (kept; best candidate didn't beat it)
+
+## 2026-12-03 — 036-lavapizza (13 new takes)
+- normal: 0.926 (kept; best candidate didn't beat it)
+- tense: 0.897 (kept; best candidate didn't beat it)
+- excited: 0.889 (kept; best candidate didn't beat it)
+- soft: 0.850 (kept; best candidate didn't beat it)
