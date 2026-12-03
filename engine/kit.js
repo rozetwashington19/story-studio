@@ -35,6 +35,7 @@ export * from './sets30.js';
 export * from './sets31.js';
 export * from './sets32.js';
 export * from './sets33.js';
+export * from './sets34.js';
 export * from './clouds.js';
 export * from './outfits.js';
 export * from './themes.js';

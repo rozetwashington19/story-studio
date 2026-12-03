@@ -166,13 +166,27 @@ def flock(d=2.4, n=22):       # a whole room of ducks: quacks at random times an
     for _ in range(n):
         q = quack(RNG.uniform(430, 700), RNG.uniform(0.12, 0.2)) * RNG.uniform(0.35, 0.9); i = RNG.integers(0, len(out) - len(q)); out[i:i + len(q)] += q
     return out * np.minimum(1, np.minimum(t_(d) / 0.15, (d - t_(d)) / 0.3))
+# Episode 034 (the ghost taxi): car + marching-band sounds
+def honk(d=0.42):      # old cab horn: two reedy notes at once
+    tt = t_(d); x = sum(np.sign(np.sin(2 * np.pi * f * tt)) * 0.5 + np.sin(2 * np.pi * f * tt) * 0.5 for f in (370, 466)); return lp(x, 2200) * 0.5 * np.minimum(1, np.minimum(tt / 0.015, (d - tt) / 0.05))
+def engine(d=2.6):     # idling / driving engine bed (use at -6..-10)
+    tt = t_(d); f = 62 + 6 * np.sin(2 * np.pi * 0.7 * tt); ph = 2 * np.pi * np.cumsum(f) / SR; x = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.3 * np.sign(np.sin(ph))) * (0.75 + 0.25 * np.sin(2 * np.pi * 15 * tt))
+    return (lp(x, 500) + 0.15 * lp(noise(d), 300)) * 0.6 * np.sin(np.linspace(0, np.pi, len(tt))) ** 0.3
+def skid(d=0.7):       # tyres screeching to a stop
+    tt = t_(d); x = bp(noise(d), 1500, 3400, 3) * (0.7 + 0.3 * np.sin(2 * np.pi * 34 * tt)) + 0.35 * sweep(2300, 1500, d, 0.6) * (0.5 + 0.5 * np.sin(2 * np.pi * 41 * tt)); return x * 0.7 * np.minimum(1, tt / 0.03) * np.exp(-tt / d * 2.2)
+def tuba():            # oom-pah: two fat low notes
+    def n(f, d): tt = t_(d); return (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(4 * np.pi * f * tt) + 0.25 * np.sin(6 * np.pi * f * tt)) * env(len(tt), 0.03, d * 0.7, 2.5)
+    return cat(n(87, 0.3), n(65, 0.36), gap=0.06) * 0.8
+def drumroll(n=6):     # marching snare: rat-a-tat-tat
+    return cat(*[bp(noise(0.07), 900, 6000) * env(int(0.07 * SR), 0.001, 0.03) * (1.0 if i % 3 == 0 else 0.6) for i in range(n)], gap=0.075)
 SOUNDS = {'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,
           'heartbeat': heartbeat, 'door': door, 'roofcreak': roofcreak, 'woodsteps': woodsteps, 'roomtone': roomtone, 'crowd': crowd, 'rumble': rumble,
           'splash': splash, 'glass': glass, 'bigwhoosh': bigwhoosh,
-          'whistle': whistle, 'chuff': chuff, 'hiss': hiss, 'ticktock': ticktock, 'clunk': clunk, 'breath': breath, 'clang': clang, 'quack': quack, 'quacks': quacks, 'flock': flock, 'cluck': cluck, 'clucks': clucks}
+          'whistle': whistle, 'chuff': chuff, 'hiss': hiss, 'ticktock': ticktock, 'clunk': clunk, 'breath': breath, 'clang': clang, 'quack': quack, 'quacks': quacks, 'flock': flock, 'cluck': cluck, 'clucks': clucks,
+          'honk': honk, 'engine': engine, 'skid': skid, 'tuba': tuba, 'drumroll': drumroll}
 
 # Owner feedback (2026-11-17): effects must stay subtle background sounds that never cover the narrator.
 HOUSE_DB = -11.0      # owner 2026-11-25: +3 dB; owner 2026-11-27: +3 dB more ("increase the sound effects volume a bit more") — still under the voice — cue loudness relative to the narration's speech RMS (between lines: clearly audible)
