@@ -594,3 +594,21 @@ Props: `bus38(S, { len })` coach (faces +x), `board38(group, lines, [w, h], pos,
 Outfits (engine/outfits.js): `bandages { col, torso, arms, legs, head, loose }` mummy wraps — shells over the limbs + a head wrap that leaves the eye-and-mouth band free (faces still act; hides the hair); `nemes { col, gold }` pharaoh's striped headcloth.
 Lessons from 038: an interior and an exterior can't share a shot (their lights add up) — give each line one set; `hd(A)` already includes a seated avatar's lowered root, so don't subtract the seat again; in the break room and the tomb the rope posts, pillars and lane crowd are what block cameras — raise the lens to y ≥ 4.6 or widen the lane (`tombPts(n, seed, extra, lane)`); a real over-the-shoulder at 4.6 studs apart fills the frame with the shoulder — hide the listener for the close-up instead.
 
+
+## Episode 039 kit — the forest that follows you home (`engine/sets39.js`)
+**Walking trees:** `pine39(S, { h, seed, col })` — a pine with googly eyes in its foliage, two branch arms, two root legs (feet on y 0, faces +Z; h 16 = adult, 5.5 = "the little one"; materials are shared, so 40 at once is fine).
+`.root` (position / rotation.y), `.pose({ lean, tilt, turn, bob, aR, aL (arm raise; 24 = hanging), aRf, aLf (arm forward), stride, look: [x, y] (−1..1 pupils), blink 0..1, mouth 0..1, squash })`, `.eye()`, `.hand('R'|'L')`,
+`.lookAt(point)` → `[x, y]` for `look`. `pineWalk(t, speed, amp)` → pose to merge (amp ≥ 40 = sprint). Herd helpers live in episodes/039-pines/common.js: `grove(S, n, { seed, hmin, hmax, little })`, `tp(...poses)` (sum),
+`tidle(P, t)` (sway + blink), `tset(P, x, z, ry, y)`, `tlook(P, point)`. Trees are not tagged for the collision checker — keep avatars clear by eye. A parent group works as `S` (trees riding a bus).
+`grady39(S, { s })` — Mount Grady, a snow-capped mountain (70·s tall, faces +Z): `.root`, `.eyes(k)`, `.look(x, y)`, `.blink(k)`. In a street canyon only a slice shows: keep it ≤ 2× and hide the far towers (see 039 line 61).
+**Sets** (all return `{ update(t), key(x, y, z, k, i, col), focus(x, z), sun, … }` unless noted; set `cam.far = 1600`):
+`pines39(S, { time: 'golden'|'dusk', gone })` Whisper Pines trailhead (`PINES39`): gravel lot (x ±20, z −7..19), sign at (−9, −5), trail mouth x 0, ranger hut (20, −9), picnic table, map board, log fence z −7.4, instanced forest from z −13,
+Mount Grady on the skyline; `gone: true` = holes where the forest was. `road39(S, { time, gas, sun })` highway along x (lanes z ±6, 4,200 long; poles z −12, fence z 15; default dusk sun sits behind −x, so look back down the road for silhouettes);
+`gas: true` adds the station (`GAS39`: pumps at z −14, x −9/−3/3/9, canopy, shop front z −30, price pole). `env.grady` is on the horizon. `grayStreet39(S, { time: 'night'|'dawn'|'morning', park, sun })` Gray Street (`GRAY39`): road z ±6,
+pavements (top y 0.5) z −14..−6 and 6..13, a low wall at z 13.4 (keep street-level cameras at z ≤ 12.6), THE ELMS (door x −22, Bea's window at `GRAY39.bea`), the lot (`GRAY39.lot`, ground y 0.52, centre `c`), deli, crosswalk x 62–74 + `env.signal(green)`,
+bus stop (−46, −10), meters, lamps; `park: true` = grass + GRAY STREET PARK; `env.hole(k)`. `beaFlat39(S, { time: 'night'|'day' })` (`FLAT39`; walls x ±10, back z −9, front z 13, ceiling 10): sash window x −4.4..1.2 (`env.sash(k)`; brick outside
+for shots from outside — camera below the sill), door x 5.6..8.8 (`env.door(k)`, small hallway behind), souvenir shelf, TV (`env.tv(on)`), armchair at `FLAT39.chair` (seat top 1.5). `hall39(S)` corridor (back wall z −4): lift x ±2.3
+(`env.lift(k)`), stair door (`env.stair(k)`), door 9C at x 8.4. `news39(S)` news desk (`.banner`).
+**Props:** `car39(S, { col })` hatchback facing +x (`.g`, `.body`, `.seat`, `.spin(t, speed)`; parent the driver to `.g` at `seat` with ry 90), `bus39` (open-top, deck y `BUS39.deck`), `tow39` (`.beacon(t, light)`, `.spin`),
+`cone39(S, s)`, `bow39(parent)`, `ticket39`, `squeegee39`, `board39(g, lines, [w, h], pos, ry, { bg, fg, glow })`.
+Lessons from 039: a moving car needs its key light moved with it every frame; a phone arm (`rFwd 125`) with negative `rUp` crosses the face; a crouch with `lean` > 25 shows only the top of the head.

@@ -40,6 +40,7 @@ export * from './sets35.js';
 export * from './sets36.js';
 export * from './sets37.js';
 export * from './sets38.js';
+export * from './sets39.js';
 export * from './clouds.js';
 export * from './outfits.js';
 export * from './themes.js';
