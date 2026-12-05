@@ -19,3 +19,9 @@ Similarity of the local voice to the owner's ElevenLabs voice (1.0 = identical s
 - tense: 0.897 (kept; best candidate didn't beat it)
 - excited: 0.889 (kept; best candidate didn't beat it)
 - soft: 0.850 (kept; best candidate didn't beat it)
+
+## 2026-12-04 — 038-mummy (13 new takes)
+- normal: 0.911 (kept; best candidate didn't beat it)
+- tense: 0.906 (kept; best candidate didn't beat it)
+- excited: 0.900 → **0.927** (new reference 038-mummy_g009.mp3)
+- soft: 0.840 → **0.875** (new reference 038-mummy_g011.mp3)

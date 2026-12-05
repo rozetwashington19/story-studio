@@ -110,7 +110,11 @@ function creep(lt,dur,i){ const tg=cam.userData.target; const k=S.userData.creep
 function focusDOF(){ if(!bokeh) return; const tg=cam.userData.target; const lens=12/Math.tan(cam.fov*Math.PI/360);
   if(!tg||lens<28||S.userData.dof===false){ bokeh.uniforms.aperture.value=0; bokeh.enabled=false; return; }
   bokeh.enabled=true; bokeh.uniforms.focus.value=cam.position.distanceTo(tg); bokeh.uniforms.aperture.value=Math.min(1.4,(lens-26)/10)*0.0009*(S.userData.dofScale??1); }   // owner 2026-12-01: stronger, film-like background blur on mediums and close-ups
-function disposeScene(s){ s.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
+// frees geometries AND the GPU copies of materials / textures (2026-12-04, episode 038: sets that clone a texture per surface leaked ~100 textures per shot;
+// after ~25 shots the browser lost its GL context and every later frame of that worker rendered black). Disposed cached textures simply re-upload when a later shot uses them.
+function disposeScene(s){ const seen=new Set(); const tex=m=>{ for(const k in m){ const v=m[k]; if(v&&v.isTexture&&!seen.has(v)){ seen.add(v); v.dispose(); } } };
+  s.traverse(o=>{ if(o.geometry) o.geometry.dispose(); const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[]; ms.forEach(m=>{ if(!m||seen.has(m)) return; seen.add(m); tex(m); m.dispose(); }); if(o.isLight&&o.shadow&&o.shadow.map){ o.shadow.map.dispose(); } });
+  if(s.background&&s.background.isTexture) s.background.dispose(); }
 // facial animation (owner 2026-11-25): every avatar blinks every ~2.5-5 s (0.14 s, deterministic per name) and flaps its mouth at
 // syllable rate while its pose includes talk() (pose key 'mouth' > 0.3). Off with ?blink=0 (thumbnails/lineups) or S.userData.faceAnim = false.
 const BLINK=+(q.get('blink')??1);

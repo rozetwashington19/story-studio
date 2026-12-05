@@ -5,6 +5,7 @@
 //        crown · circlet {col, gem} · chefhat · knighthelm {col, plume} (open-face) · wizardhat · cowboyhat · piratehat · bandana · goggles (on the forehead) · glasses · sunglasses · bow · headphones · earmuffs {col} · antennae · hood
 //  body: backpack · cape · scarf · vest · apron · belt · badge {col} · armor · overalls · labcoat · tie · bowtie · sash · satchel · lifevest · jetpack
 //  limbs: gloves · boots · wristband · kneepads · skates {col, wheel} (roller skates)
+//  whole body: bandages {col, torso, arms, legs, head, loose} (mummy wraps; the face band stays free) · nemes {col, gold} (pharaoh's striped headcloth)
 // sunglasses {up: true} = pushed up on the head, {frame} = coloured frame
 // Shirt styles (fabricTex): plain hoodie shirt blazer tee + stripes plaid jacket overalls sweater uniform spacesuit knight hawaiian flamingo (faded flamingo print) polo (staff polo).
 import * as THREE from 'three';
@@ -16,6 +17,20 @@ const M = (col, o = {}) => new THREE.MeshStandardMaterial({ color: col, roughnes
 const rb = (w, h, d, r = 0.06) => new RoundedBoxGeometry(w, h, d, 3, r);
 function add(parent, geo, mat, [x = 0, y = 0, z = 0] = [], rot) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (rot) m.rotation.set(...rot); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
 const shade = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex();
+
+// bandage cloth (mummy wraps): slightly tilted overlapping strips. v = 1: the limb/head variant (denser strips)
+const bandCache = {};
+function bandMat(col, v = 0) { const k = col + '|' + v; if (bandCache[k]) return bandCache[k]; const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); const C = (f) => '#' + new THREE.Color(col).multiplyScalar(f).getHexString();
+  x.fillStyle = C(0.95); x.fillRect(0, 0, 256, 256); let sd = 7 + v * 5; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647; const n = v ? 9 : 8, hh = 256 / n;
+  for (let i = -1; i <= n; i++) { const y = i * hh, tilt = (R() - 0.5) * 16, f = 0.82 + R() * 0.24; x.fillStyle = C(f); x.beginPath(); x.moveTo(0, y); x.lineTo(256, y + tilt); x.lineTo(256, y + tilt + hh); x.lineTo(0, y + hh); x.fill();
+    x.strokeStyle = C(0.5); x.lineWidth = 4.5; x.beginPath(); x.moveTo(0, y); x.lineTo(256, y + tilt); x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.3)'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, y + 4); x.lineTo(256, y + tilt + 4); x.stroke(); }
+  for (let i = 0; i < 3 - v; i++) { const x0 = R() * 200, w = 26 + R() * 10; x.fillStyle = C(0.86 + R() * 0.1); x.beginPath(); x.moveTo(x0, 0); x.lineTo(x0 + w, 0); x.lineTo(x0 + w + 60, 256); x.lineTo(x0 + 60, 256); x.fill(); x.strokeStyle = C(0.6); x.lineWidth = 3; x.beginPath(); x.moveTo(x0, 0); x.lineTo(x0 + 60, 256); x.moveTo(x0 + w, 0); x.lineTo(x0 + w + 60, 256); x.stroke(); }
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${R() < 0.5 ? '90,60,20' : '255,255,255'},${R() * 0.09})`; x.fillRect(R() * 256, R() * 256, 2 + R() * 6, 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (bandCache[k] = new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 0.6, roughness: 0.95 })); }
+const nemesCache = {};
+function nemesMat(col, gold) { const k = col + '|' + gold; if (nemesCache[k]) return nemesCache[k]; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  for (let i = 0; i < 8; i++) { x.fillStyle = '#' + new THREE.Color(i % 2 ? col : gold).getHexString(); x.fillRect(0, i * 16, 128, 16); x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(0, i * 16 + 14, 128, 2); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return (nemesCache[k] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, metalness: 0.15 })); }
 
 // head-local: head centre at 0, top y=0.61, front z=0.62, radius 0.62.  body-local: torso x ±1, y 0..2, z ±0.5 (front +z).
 const ITEMS = {
@@ -89,6 +104,20 @@ const ITEMS = {
   jetpack: (A, { col = 0xb8bcc8 }) => { for (const s of [-1, 1]) { add(A.body, new THREE.CylinderGeometry(0.3, 0.3, 1.5, 14), M(col, { metalness: 0.7, roughness: 0.3 }), [s * 0.4, 1.1, -0.85]);
     add(A.body, new THREE.ConeGeometry(0.25, 0.35, 12), M(0x3a3a3a), [s * 0.4, 0.2, -0.85], [Math.PI, 0, 0]); } add(A.body, new THREE.BoxGeometry(1.2, 1.2, 0.3), M(shade(col, 0.7)), [0, 1.1, -0.6]); },
 
+  // mummy wraps (episode 038): bandage shells over torso / arms / legs + a head wrap that leaves the eye-and-mouth band of the face free. { torso: false } keeps the shirt showing,
+  // { arms: false } bare arms, { head: false } keeps the hair, { loose: false } no dangling strip ends.
+  bandages: (A, { col = 0xe8dfc6, torso = true, arms = true, legs = true, head = true, loose = true }) => { const m = bandMat(col), m2 = bandMat(col, 1);
+    if (torso) add(A.body, rb(2.09, 2.07, 1.09, 0.06), m, [0, 1.0, 0]);
+    if (arms) for (const arm of [A.armR, A.armL]) add(arm, rb(1.08, 2.1, 1.08, 0.06), m2, [0, -0.5, 0]);
+    if (legs) for (const leg of [A.legR, A.legL]) add(leg, rb(1.08, 2.05, 1.08, 0.06), m2, [0, -1.0, 0]);
+    if (head) { add(A.headMesh, new THREE.CylinderGeometry(0.665, 0.665, 0.34, 28), m2, [0, 0.50, 0]); add(A.headMesh, new THREE.CylinderGeometry(0.6, 0.665, 0.1, 28), m2, [0, 0.7, 0]);
+      add(A.headMesh, new THREE.CylinderGeometry(0.665, 0.64, 0.3, 28), m2, [0, -0.5, 0]); add(A.headMesh, new THREE.CylinderGeometry(0.67, 0.67, 0.11, 28, 1, false, 2.2, 2.6), m2, [0, 0.32, 0], [0.0, 0, 0.16]); }
+    if (loose) { if (arms) add(A.armR, new THREE.BoxGeometry(0.24, 0.9, 0.04), m2, [0.25, -1.75, 0.56], [0.12, 0, 0.1]); if (head) add(A.headMesh, new THREE.BoxGeometry(0.2, 0.75, 0.04), m2, [-0.3, -0.05, -0.7], [-0.25, 0, 0.12]); if (legs) add(A.legL, new THREE.BoxGeometry(0.22, 0.6, 0.04), m2, [0.56, -1.4, 0.1], [0, 1.57, 0.1]); } },
+  // pharaoh's striped headcloth (episode 038): cap + two lappets falling onto the chest + a gold brow band with a little cobra
+  nemes: (A, { col = 0x2a5ad0, gold = 0xe8b830 }) => { const m = nemesMat(col, gold), g = M(gold, { metalness: 0.7, roughness: 0.35 });
+    add(A.headMesh, new THREE.CylinderGeometry(0.69, 0.74, 0.5, 28), m, [0, 0.47, -0.02]); add(A.headMesh, new THREE.CylinderGeometry(0.5, 0.69, 0.14, 28), m, [0, 0.78, -0.02]);
+    add(A.headMesh, rb(1.7, 1.5, 0.5, 0.12), m, [0, -0.1, -0.55]); for (const s of [-1, 1]) { add(A.headMesh, rb(0.42, 1.75, 0.5, 0.1), m, [s * 0.83, -0.42, 0.08]); add(A.headMesh, rb(0.5, 0.8, 0.28, 0.08), m, [s * 0.66, -1.3, 0.52]); }
+    add(A.headMesh, new THREE.CylinderGeometry(0.7, 0.7, 0.12, 28), g, [0, 0.3, -0.02]); add(A.headMesh, rb(0.14, 0.3, 0.14, 0.05), g, [0, 0.44, 0.7]); },
   gloves: (A, { col = 0x3a3a3a }) => { for (const arm of [A.armR, A.armL]) add(arm, rb(1.06, 0.5, 1.06, 0.08), M(col, { roughness: 0.8 }), [0, -1.78, 0]); },
   boots: (A, { col = 0x3a2414 }) => { for (const leg of [A.legR, A.legL]) { add(leg, rb(1.06, 0.8, 1.1, 0.08), M(col, { roughness: 0.6 }), [0, -1.62, 0.03]); add(leg, new THREE.BoxGeometry(1.08, 0.1, 1.12), M(shade(col, 0.6)), [0, -1.25, 0.03]); } },
   wristband: (A, { col = 0xe8302a }) => { add(A.armR, new THREE.BoxGeometry(1.04, 0.22, 1.04), M(col, { roughness: 1 }), [0, -1.55, 0]); },
@@ -104,7 +133,7 @@ function accItem(n) { return (A, { col } = {}) => { const M_ = ACC_MODELS[n], k 
   const mat = accMats[k] || (accMats[k] = new THREE.MeshStandardMaterial({ map: M_.map, color: M_.tint ? (col ?? 0xffffff) : 0xffffff, roughness: 0.4, metalness: 0.1, side: THREE.DoubleSide }));
   const parent = M_.attach === 'body' ? A.body : A.headMesh; const m = new THREE.Mesh(M_.geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m);
   if (M_.olGeo) m.add(new THREE.Mesh(M_.olGeo, OUTLINE_MAT)); if (M_.fxGeo) m.add(new THREE.Mesh(M_.fxGeo, M_.fxMat)); }; }
-const HIDES_HAIR = ['beanie', 'helmet', 'hardhat', 'bandana', 'hood', 'knighthelm'];   // these sit tight on the head: hair would poke through ({ hair: true } keeps it)
+const HIDES_HAIR = ['beanie', 'helmet', 'hardhat', 'bandana', 'hood', 'knighthelm', 'bandages', 'nemes'];   // these sit tight on the head: hair would poke through ({ hair: true } keeps it)
 export function outfit(A, items = []) {
   for (const it of items) { const [n, o] = Array.isArray(it) ? it : [it, {}]; const f = ITEMS[n] || (ACC_MODELS[n] && accItem(n)); if (!f) { console.warn('unknown outfit item', n); continue; }
     if (HIDES_HAIR.includes(n) && A.hairMesh && !(o && o.hair)) A.hairMesh.visible = false;

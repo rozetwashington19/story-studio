@@ -399,6 +399,8 @@ nohup python3 engine/render.py episodes/NNN-slug video > episodes/NNN-slug/out/r
 ```
 The render is resumable (finished 300-frame chunks are kept in out/parts/ and skipped on a re-run — if the container restarts, just run the same command again). 60 fps over one browser per CPU core (owner 2026-12-01): ≈1.0 s per frame overall with 2 workers (heavy night sets with many lights: ≈2 s) — figures after this sentence are from the old 30 fps single-browser render (≈80–120 min for 2:00–2:10). Keep the quality passes on (`q=1`, the default). Poll the log. Output: `out/final.mp4` (~50 MB).
 Sanity check: `ffprobe` duration ≈ narration duration; extract a 30-frame contact sheet and look at it.
+**Black-frame scan (2026-12-04, episode 038):** a worker whose browser loses its GL context keeps going and writes black frames with the captions still on them, so a whole-frame brightness check passes. After every render run
+`ffmpeg -v error -i out/final.mp4 -vf "crop=iw:ih*0.3:0:ih*0.27,scale=32:-1,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-" -an -f null - | grep YAVG | awk -F= '$2<18{n++} END{print n+0}'` (must print 0; run it per `out/parts/part_*.mp4` to find the bad chunks, delete them and run the video command again). engine/main.html now frees materials + textures between shots, which was the cause.
 
 ## 6b. Custom thumbnail (mandatory — owner request 2026-11-21)
 Shorts surface on the home page and in search, where a strong thumbnail wins new viewers (and can revive a stuck short).
