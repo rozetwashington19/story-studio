@@ -25,3 +25,8 @@ Similarity of the local voice to the owner's ElevenLabs voice (1.0 = identical s
 - tense: 0.906 (kept; best candidate didn't beat it)
 - excited: 0.900 → **0.927** (new reference 038-mummy_g009.mp3)
 - soft: 0.840 → **0.875** (new reference 038-mummy_g011.mp3)
+
+## 2026-12-05 — 040-sweater (13 new takes)
+- normal: 0.904 (kept; best candidate didn't beat it)
+- tense: 0.880 → **0.898** (new reference 040-sweater_g006.mp3)
+- excited: 0.895 (kept; best candidate didn't beat it)

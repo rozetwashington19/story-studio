@@ -61,7 +61,7 @@ for m in MOODS:
     if len(bank) > CAP:
         for old in bank[:-CAP]: os.remove(old); os.remove(old[:-4] + ".txt")
         bank = bank[-CAP:]
-    new = [d + ".mp3" for mm, d in added if mm == m]
+    new = [d + ".mp3" for mm, d in added if mm == m and os.path.exists(d + ".mp3")]   # a take the cap just pruned (more new takes than CAP) is no candidate
     if not new: continue
     pool = [b for b in bank] + [ref_path(m)]
     def target(exclude):   # mean speaker embedding of real ElevenLabs audio, leaving out the clip being tested as a reference
