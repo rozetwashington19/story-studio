@@ -179,7 +179,11 @@ def tuba():            # oom-pah: two fat low notes
     return cat(n(87, 0.3), n(65, 0.36), gap=0.06) * 0.8
 def drumroll(n=6):     # marching snare: rat-a-tat-tat
     return cat(*[bp(noise(0.07), 900, 6000) * env(int(0.07 * SR), 0.001, 0.03) * (1.0 if i % 3 == 0 else 0.6) for i in range(n)], gap=0.075)
-SOUNDS = {'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+# Episode 041 (the talking terrier): one small-dog bark — a rough sawtooth "arf" falling in pitch through two formants, with a breathy onset
+def bark(f0=470, d=0.15):
+    n = int(d * SR); f = np.concatenate([np.linspace(f0 * 0.8, f0, n // 5), np.linspace(f0, f0 * 0.62, n - n // 5)]); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    return (bp(saw, 500, 1100) + 0.8 * bp(saw, 1300, 2400) + 0.35 * bp(noise(d), 900, 3500)) * env(n, 0.008, 0.08, 3.0) * 1.1
+SOUNDS = {'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,
