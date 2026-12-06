@@ -30,3 +30,9 @@ Similarity of the local voice to the owner's ElevenLabs voice (1.0 = identical s
 - normal: 0.904 (kept; best candidate didn't beat it)
 - tense: 0.880 → **0.898** (new reference 040-sweater_g006.mp3)
 - excited: 0.895 (kept; best candidate didn't beat it)
+
+## 2026-12-06 — 042-closing (13 new takes)
+- normal: 0.905 (kept; best candidate didn't beat it)
+- tense: 0.894 (kept; best candidate didn't beat it)
+- excited: 0.887 → **0.904** (new reference 042-closing_g006.mp3)
+- slow: 0.920 (kept; best candidate didn't beat it)
