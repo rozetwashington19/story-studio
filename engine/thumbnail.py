@@ -7,7 +7,8 @@ thumb.json in the episode folder:
    "arrow": [x, y, angle],                      # optional red arrow, tip at x,y (0-1 frame coords), angle deg (0 right, 90 down)
    "circle": [x, y, r],                         # optional red ring around the thing to look at (r in 0-1 of width)
    "emoji": ["😱", x, y, size],                  # optional emoji sticker (Noto Color Emoji)
-   "zoom": 1.15, "focus": [x, y]}               # optional punch-in crop centred on focus (0-1) — faces should fill the frame
+   "zoom": 1.15, "focus": [x, y],               # optional punch-in crop centred on focus (0-1) — faces should fill the frame
+   "quiz_letters": 0.29}                        # quiz episodes only: the four A B C D chips at this height (engine/quiz.py)
 Rules: one clear subject, a face showing a strong emotion, high contrast, nothing important in the bottom 20 % (YouTube UI)."""
 import json, os, math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
@@ -47,6 +48,8 @@ def compose(raw_path, cfg, out_path):
             print("emoji skipped:", ex_)
     tl = title_layer(cfg["title"], 1.0, size=cfg.get("size", 150), maxw=0.86)
     fr.alpha_composite(tl, (int(W / 2 - tl.width / 2), int(H * 0.06) if top else int(H * 0.78 - tl.height)))
+    if cfg.get("quiz_letters"):   # quiz episodes: the A B C D option chips under the title ("quiz_letters": y as a fraction of the height)
+        import quiz; lr = quiz.letters_row(); k = float(cfg.get("quiz_scale", 1.2)); lr = lr.resize((int(lr.width * k), int(lr.height * k)), Image.LANCZOS); fr.alpha_composite(lr, (int(W / 2 - lr.width / 2), int(H * float(cfg["quiz_letters"]))))
     fr.convert("RGB").save(out_path, quality=92); return out_path
 
 if __name__ == "__main__":

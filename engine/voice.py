@@ -10,6 +10,7 @@ Fallback (only if the clone model is missing or fails): Kokoro am_adam pitched u
 
   python3 engine/voice.py episodes/NNN-slug            # VOICE=clone (default) | VOICE=kokoro
 Script format: one line per shot; end a line with ' [pause]' for a long dramatic pause after it.
+' [hold 5.3]' at the end of a line = that many seconds of silence after it (quiz countdown; ends the passage like [pause]).
 """
 import sys, os, re, json, hashlib, subprocess, numpy as np, soundfile as sf, sherpa_onnx
 EP = sys.argv[1]; OUT = os.path.join(EP, "out"); os.makedirs(OUT + "/lines", exist_ok=True)
@@ -70,10 +71,11 @@ elif VOICE == "clone":
 if engine is None: gen, chain = kokoro_engine(); engine = "kokoro"
 
 raw = [l.rstrip("\n") for l in open(os.path.join(EP, "script.txt")) if l.strip()]
-lines, long_pause, tags = [], [], []
+lines, long_pause, tags, holds = [], [], [], []
 for l in raw:   # delivery tags like {soft} {slow} {excited} {tense} (see DELIVERY) are stripped from the spoken/caption text
     tags.append(re.findall(r"\{(\w+)\}", l)); l = re.sub(r"\s*\{\w+\}\s*", " ", l).strip()
-    lines.append(l.replace("[pause]", "").strip()); long_pause.append(l.strip().endswith("[pause]"))
+    hm = re.search(r"\[hold ([\d.]+)\]", l); holds.append(float(hm.group(1)) if hm else 0.0); l = re.sub(r"\s*\[hold [\d.]+\]", "", l).strip()   # [hold 5] = N s of silence after this line (quiz countdown); ends the passage like [pause]
+    lines.append(l.replace("[pause]", "").strip()); long_pause.append(l.strip().endswith("[pause]") or holds[-1] > 0)
 
 # ---- quality helpers (added ep 002): context generation, clean trims, ASR check ----
 import difflib, re
@@ -298,7 +300,7 @@ if VMODE == "passage":
         cuts = align(z, texts)
         for k, i in enumerate(g):
             seg = z[cuts[k]:cuts[k + 1]]; on, off = speech_bounds(seg); pieces[i] = (cuts[k] / 48000 + on, cuts[k] / 48000 + off)
-        gap = float(os.environ.get("PAUSE_GAP", "0.4")) if long_pause[g[-1]] else 0.3   # PAUSE_GAP: silence after a [pause] passage
+        gap = holds[g[-1]] if holds[g[-1]] else float(os.environ.get("PAUSE_GAP", "0.4")) if long_pause[g[-1]] else 0.3   # PAUSE_GAP: silence after a [pause] passage
         report.append((gi, g, sc, hyp, rep))
         print(f"passage {gi+1}/{len(groups)} lines {g[0]+1}-{g[-1]+1} asr={sc:.2f}" + (" REPEAT" if rep else "") + ("" if sc >= 0.95 and not rep else f"  CHECK: heard '{hyp}'"), flush=True)
         groups[gi] = (g, z, gap)

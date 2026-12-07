@@ -8,6 +8,7 @@ vote.json (optional, choose-your-path series, owner request 2026-11-22):
      green "B" choice box slide in at ~42% height, and `title` (omit it on the finale) punches in above them once both boxes are in."""
 import json, os, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import quiz
 W, H = 1080, 1920
 FONT_DIR = "/usr/share/fonts/opentype/inter/"
 BUB = ImageFont.truetype(FONT_DIR + "Inter-SemiBoldItalic.otf", 70)
@@ -21,15 +22,17 @@ class Episode:
         self.bubbles = {int(k): v for k, v in json.load(open(bp)).items()} if os.path.exists(bp) else {}
         hp = os.path.join(ep, "hook.json"); self.hook = json.load(open(hp)) if os.path.exists(hp) else None
         vp = os.path.join(ep, "vote.json"); self.vote = json.load(open(vp)) if os.path.exists(vp) else None
+        qp = os.path.join(ep, "quiz.json"); self.quiz = json.load(open(qp)) if os.path.exists(qp) else None   # pick-a-path quiz overlays (engine/quiz.py)
         self.spans = []
         for i, t in enumerate(self.timing):
             st = 0.0 if i == 0 else t["start"]; en = self.timing[i + 1]["start"] if i + 1 < len(self.timing) else self.total
             self.spans.append((st, en))
         self.words = []
-        for t in self.timing:
+        for li, t in enumerate(self.timing):
             ws = t["line"].replace('"', '').split(); wt = [len(re.sub(r"[^\w']", "", w)) + 2.5 for w in ws]; tot = sum(wt); cur = t["start"]
             for w, k in zip(ws, wt):
-                d = (t["end"] - t["start"]) * k / tot; self.words.append((cur, cur + d, re.sub(r"[.,!?;:]+$", "", w))); cur += d
+                d = (t["end"] - t["start"]) * k / tot; self.words.append((cur, cur + d, re.sub(r"[.,!?;:]+$", "", w), li)); cur += d
+        if self.quiz and self.quiz.get("pick"): pk = int(self.quiz["pick"]["line"]) - 1; self.count_start = max(self.timing[pk]["end"] + 0.1, self.spans[pk][1] - int(self.quiz["pick"].get("count", 5)) - 0.03)   # the countdown runs out exactly on the cut to path A
     def shot_at(self, t):
         for k, (s, e) in enumerate(self.spans):
             if s <= t < e or k == len(self.spans) - 1: return k, t - s, e - s
@@ -53,23 +56,24 @@ class Episode:
                     fr.alpha_composite(cl, (int(W / 2 - cl.width / 2 + (1 - a) * (-140 if k == 0 else 140)), int(H * 0.40 + k * 150)))
                 if self.vote.get("title") and age > 0.6:
                     tl = title_layer(self.vote["title"], age - 0.6, size=100); fr.alpha_composite(tl, (int(W / 2 - tl.width / 2), int(H * 0.40 - tl.height - 10)))
+        if self.quiz: quiz.draw(self, fr, t, i)
         if (i + 1) in self.bubbles:
             txt, bx, by = self.bubbles[i + 1]; bl = bubble_layer(txt, t - s)
             fr.alpha_composite(bl, (int(W * bx - bl.width / 2), int(H * by)))
         cur = [w for w in self.words if w[0] <= t < w[1]] or [w for w in self.words if w[1] <= t and t - w[1] < 0.15][-1:]
         if cur:
-            ws, we, wd = cur[0]; cl = caption_layer(wd, t - ws)
+            ws, we, wd, li = cur[0]; cl = caption_layer(wd, t - ws, quiz.caption_fill(self, li, wd) if self.quiz else (255, 255, 255, 255))
             fr.alpha_composite(cl, (int(W / 2 - cl.width / 2), int(H * 0.7 - cl.height / 2)))
         return fr.convert("RGB")
 
-def caption_layer(word, age):
+def caption_layer(word, age, fill=(255, 255, 255, 255)):
     sc = 1.0 + 0.25 * max(0, 1 - age / 0.1)
     font = ImageFont.truetype(FONT_DIR + "Inter-Black.otf", int(104 * sc))
     tw = font.getbbox(word, stroke_width=12); w, h = tw[2] - tw[0], tw[3] - tw[1]
     lay = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0)); sh = Image.new("RGBA", lay.size, (0, 0, 0, 0))
     ImageDraw.Draw(sh).text((30 - tw[0] + 4, 30 - tw[1] + 8), word, font=font, fill=(0, 0, 0, 150), stroke_width=12, stroke_fill=(0, 0, 0, 150))
     lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
-    ImageDraw.Draw(lay).text((30 - tw[0], 30 - tw[1]), word, font=font, fill=(255, 255, 255, 255), stroke_width=12, stroke_fill=(15, 15, 20, 255))
+    ImageDraw.Draw(lay).text((30 - tw[0], 30 - tw[1]), word, font=font, fill=fill, stroke_width=12, stroke_fill=(15, 15, 20, 255))
     return lay
 
 def wrap(text, maxw=760):

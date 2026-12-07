@@ -22,6 +22,19 @@ Evening run, step 2 narration:
 **Fallback:** if the ElevenLabs tools are not in the session, a download is refused (the workspace network must allow `elevenlabsusercontent.com`),
 or credits run out, narrate with the local clone as usual and say so in the final message. Never stall the episode over it.
 
+**Owner request (2026-12-07) — PICK-A-PATH QUIZ episodes on Monday, Wednesday and Friday evenings** ("WHAT ___ WOULD YOU BE?"; first one: episode 044, wizards). On those days the evening run makes a quiz instead of a standalone or a series part
+(an unlocked series part waits for the next non-quiz evening). Structure only is modelled on a reference short the owner shared — never its story, and pick powers that differ from it (it used fire, force fields, super speed, telekinesis).
+- **Theme:** a fun fantasy realm — knights, dragons, wizards, superheroes, enchanted kingdoms… — brand-new each time and not in INDEX.md (044 = wizard school; never the same realm twice in a row). Second person ("you"), the same main character throughout, all ages.
+- **Shape (044's line counts in brackets; copy `episodes/044-wizardquiz/` as the worked example):** line 1 hook = the title question over the danger (≤ 3 s) → fast setup with one clear danger + stakes, ending on "So, what do you do?" (by ≈ 20 s) [8 lines] →
+  four option lines "Option A: …" with a 2–3 s preview of the player starting that action [4] → "Pick one! You have five seconds. [hold 5.3]" [1] → paths A, B, C, D in order, 15–20 s each, each a mini story with a twist that ends on "You are <Name>. <Power>, unlocked!" [7 lines each] —
+  **every option wins, and the cowardly one gets the most surprising reward** → "So, which <thing> did you get?" + "Comment your letter!" on the same shot as line 1, so the video loops [2].
+- **Length 1:45–2:10** (044: 44 lines / 320 words + the 5.3 s hold = 2:03 with ElevenLabs at EL_TEMPO 1.06). Five `[pause]`s is fine here (hook, before the options, after each unlock).
+- **Overlays:** write `quiz.json` (KIT.md "Quiz kit"; engine/quiz.py) — title, WHAT DO YOU DO?, option cards + dots, PICK ONE grid + ring countdown, pinned path labels, unlock cards, recap, comment card, caption colours (villain red, hero cyan, powers in their option colour).
+  No hook.json (the quiz title replaces it). Preview the cards with `python3 engine/quiz.py episodes/NNN-slug` before the stills pass, and respect the framing zones listed in KIT.md.
+- **Sound:** `impact` on frame 0, a `pop` on every card, one `tick` per countdown second, `powerup` + `tada` on every unlock (044's mksfx.py computes those times from timing.json). No `rewind` (the video loops).
+- **Everything else in this runbook still applies:** new environments (2–3 rich ones are enough — the four paths replay the same place with different outcomes), the cinematic-quality blocks, collision check 0, previews, 60 fps render, thumbnail (add the A B C D chips), narration voice as the scheduled prompt says.
+- **Delivery:** INDEX.md mode column `quiz:<realm>`; the caption lists the four options and their unlocked names.
+
 **Owner request (2026-12-01) — "the grandiose feel" of the big channels in this niche.** The owner shared a reference short (a giant crossing a cracked desert)
 and asked for: realistic environment textures, the lighting, shadows and colouring of the sets, smooth character animation, and a camera that is always moving.
 What makes that reference look expensive, and what is now built in:

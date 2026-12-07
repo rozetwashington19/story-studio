@@ -1,0 +1,14 @@
+{"title": ["WHAT WIZARD", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "FIGHT IT", "card": 10, "path": [15, 21], "unlock": 21, "name": "TITAN", "power": "GIANT MAGIC UNLOCKED", "name_word": "Titan", "power_word": "Giant"},
+  {"text": "SHIELD PIP", "card": 11, "path": [22, 28], "unlock": 28, "name": "FROSTBITE", "power": "ICE MAGIC UNLOCKED", "name_word": "Frostbite", "power_word": "Ice"},
+  {"text": "TALK TO IT", "card": 12, "path": [29, 35], "unlock": 35, "name": "STONE WHISPERER", "power": "GOLEM COMMAND UNLOCKED", "name_word": "Stone", "power_word": "Golem"},
+  {"text": "RUN AND HIDE", "card": 13, "path": [36, 42], "unlock": 42, "name": "SKYRIDER", "power": "FLIGHT UNLOCKED", "name_word": "Skyrider", "power_word": "Flight"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"guardian": "villain", "fist": "villain", "angry": "villain", "wizard": "hero", "Pip": "hero", "Titan": "hero", "Frostbite": "hero", "Whisperer": "hero", "Skyrider": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "21": {"Giant": "A", "magic": "A", "unlocked": "A"}, "26": {"ice": "B"}, "28": {"Ice": "B", "magic": "B", "unlocked": "B"},
+  "35": {"Stone": "hero", "Golem": "C", "command": "C", "unlocked": "C"}, "42": {"Flight": "D", "unlocked": "D"}}}

@@ -1,0 +1,44 @@
+{tense} What kind of wizard would you be? [pause]
+Your choice decides the magic you unlock.
+It's your first day at Spellhaven Academy.
+You don't even have a wand yet.
+Then somebody reads the wrong spell,
+{tense} and the giant stone guardian wakes up.
+It's angry. It's forty feet tall.
+And little Pip is frozen, right in its path. [pause]
+{excited} So, what do you do?
+Option A: grab a wand and fight it.
+Option B: shield Pip yourself.
+Option C: walk up and talk to it.
+Option D: run away and hide. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you grab the professor's wand.
+You shout the only spell you know.
+The wand backfires. Right at you.
+{tense} You start growing. And you don't stop.
+Now the guardian has to look up. It gulps.
+You put it back on its stand.
+{excited} You are Titan. Giant magic, unlocked! [pause]
+{tense} If you picked B, you dive in front of Pip.
+The stone fist comes down like a falling house.
+You shut your eyes and scream, "Stop!"
+Nothing hits you. It just gets cold.
+You open one eye. The fist is solid ice.
+So is the guardian. So is the professor's tea.
+{excited} You are Frostbite. Ice magic, unlocked! [pause]
+If you picked C, you walk right up to its foot.
+"Hey! What is wrong with you?"
+It stops. It sits down. The whole school shakes.
+Then it starts crying. Gravel. Actual gravel.
+Four hundred years, and nobody ever said hello.
+Now it carries your books.
+{excited} You are the Stone Whisperer. Golem command, unlocked! [pause]
+If you picked D, you run.
+You hide in the broom cupboard, like a coward.
+{tense} But one old broom has waited a hundred years for a rider.
+It picks you.
+{excited} It blasts through the roof, with you on it!
+You grab Pip, and the guardian trips over its own feet.
+You are Skyrider. Flight, unlocked! [pause]
+So, which wizard did you get?
+Comment your letter! [pause]
