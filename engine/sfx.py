@@ -183,7 +183,17 @@ def drumroll(n=6):     # marching snare: rat-a-tat-tat
 def bark(f0=470, d=0.15):
     n = int(d * SR); f = np.concatenate([np.linspace(f0 * 0.8, f0, n // 5), np.linspace(f0, f0 * 0.62, n - n // 5)]); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
     return (bp(saw, 500, 1100) + 0.8 * bp(saw, 1300, 2400) + 0.35 * bp(noise(d), 900, 3500)) * env(n, 0.008, 0.08, 3.0) * 1.1
-SOUNDS = {'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+def inflate(d=0.6):    # a balloon blowing up out of nothing: breathy rush rising in pitch + a rubbery squeak at the end (episode 043)
+    n = int(d * SR); tt = t_(d); f = 500 + 2600 * (tt / d) ** 1.5; x = bp(noise(d), 300, 4200) * (0.4 + 0.6 * np.sin(2 * np.pi * np.cumsum(f / 90) / SR) ** 2) * np.sin(np.linspace(0, np.pi, n)) ** 0.7
+    return 0.8 * x + 0.35 * sweep(700, 1500, d, 2.0) * np.linspace(0, 1, n) ** 3 * env(n, 0.3, 0.3)
+def squeak(d=0.22):    # rubber on rubber / on a ceiling
+    return sweep(900, 1500, d, 0.5) * (0.6 + 0.4 * np.sin(2 * np.pi * 60 * t_(d))) * np.sin(np.linspace(0, np.pi, int(d * SR))) * 0.7
+def bigpop():          # a big balloon bursting: crack + low thump + rubber slap
+    d = 0.3; n = int(d * SR); return 1.3 * noise(d) * env(n, 0.001, 0.03) + 0.9 * sweep(220, 60, d, 0.5) * env(n, 0.002, 0.1) + 0.5 * bp(noise(d), 1500, 6000) * env(n, 0.02, 0.06)
+def raspberry(d=2.4):  # a very large balloon letting its air out: a long, flapping, falling raspberry (episode 043)
+    n = int(d * SR); tt = t_(d); f = 120 - 55 * (tt / d) + 8 * np.sin(2 * np.pi * 3.1 * tt); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1; flut = (np.sin(2 * np.pi * np.cumsum(26 - 8 * tt / d) / SR) > -0.2) * 1.0
+    x = (lp(saw, 900) + 0.5 * bp(noise(d), 300, 2500)) * flut; return lp(x, 2400) * np.minimum(1, tt / 0.06) * np.minimum(1, (d - tt) / 0.5) * 0.9
+SOUNDS = {'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,

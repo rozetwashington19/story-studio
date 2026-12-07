@@ -60,7 +60,8 @@ try:
         pg.on("console", lambda m: print("console:", m.text) if "GPU stall" not in m.text and "404" not in m.text else None)
         pg.on("pageerror", lambda e: print("PAGEERROR:", e))
         # RQ='&relief=2&creep=0' etc. (env) passes extra renderer options
-        pg.goto(f"http://localhost:{PORT}/engine/main.html?ep={EPID}&q={os.environ.get('Q', '0' if MODE == 'clips' else '1')}{'&blink=0' if MODE == 'thumb' else ''}{os.environ.get('RQ', '')}"); pg.wait_for_function("window.ready===true", timeout=120000)
+        URL = f"http://localhost:{PORT}/engine/main.html?ep={EPID}&q={os.environ.get('Q', '0' if MODE == 'clips' else '1')}{'&blink=0' if MODE == 'thumb' else ''}{os.environ.get('RQ', '')}"
+        pg.goto(URL); pg.wait_for_function("window.ready===true", timeout=120000)
         n = pg.evaluate("window.NSHOTS")
         if n != len(E.timing): print(f"WARNING: {n} shots but {len(E.timing)} script lines")
         grab = lambda i, lt, d: Image.open(io.BytesIO(base64.b64decode(pg.evaluate(f"renderShot({i},{lt},{d})").split(",")[1])))
@@ -103,6 +104,8 @@ try:
                     ff.stdin.write(E.overlay(grab(i, lt, d), t, i).convert("RGB").tobytes())
                     if f % 150 == 0: print(f"[w{k}] frame {f}/{N} {time.time()-t0:.0f}s", flush=True)
                 ff.stdin.close(); ff.wait(); os.replace(pf + ".tmp.mp4", pf)
+                # 2026-12-07 (episode 043): both browsers crashed ("Target crashed") after ~7 chunks of a texture-heavy episode - reload the page after every chunk so GL memory starts fresh
+                pg.goto(URL); pg.wait_for_function("window.ready===true", timeout=120000)
         b.close()
 finally:
     if srv: srv.terminate()
