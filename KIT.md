@@ -159,6 +159,7 @@ Render cost (005): cityNight + rain + several shadow-casting spot lights renders
 Lesson from 005: cyan practical lights on 'yellow' skin read green — keep coloured face lights weak (≤1.5) or lerp them toward white (lifeClock does).
 
 ## Clouds (`engine/clouds.js`) — every outdoor sky has them
+**Misty clouds (default since 2026-12-08, owner reference):** `clouds()` now builds `mistClouds()` — soft see-through vapour billboards painted from fractal noise (feathered edges, bright tops, cool lavender-grey bases), in three layers: a hazy BANK hugging the horizon, MID heaps with blue gaps between them, and thin high WISPS. Same options as before (n, y, z, x, tint, night, opacity, seed, front) plus `wisps` (count), `bank: false`, `mistSize` (scale); the old `size` is ignored because misty clouds size themselves by distance. `{ style: 'puffy' }` brings back the old solid cumulus. Frame them with low angles and wides that show plenty of sky.
 `clouds(S, { n, y: [min,max], z: [near,far], x, size, speed, tint, night, opacity, seed, front })` → puffy low-poly clouds in a band far behind the set
 (plus a few on the camera side for reverse shots), unaffected by fog, drifting slowly. Already called by `dayLight`, `rig()` (all themed worlds; `cloud: false`
 for space/underwater, `cloud: {…}` to pass options), `hill` (sunset tint), `ocean`, `stoop`, `cityNight`. Drift runs through `S.userData.tickers` (functions of shot time,
