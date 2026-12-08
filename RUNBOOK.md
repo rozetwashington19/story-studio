@@ -35,6 +35,29 @@ or credits run out, narrate with the local clone as usual and say so in the fina
 - **Everything else in this runbook still applies:** new environments (2–3 rich ones are enough — the four paths replay the same place with different outcomes), the cinematic-quality blocks, collision check 0, previews, 60 fps render, thumbnail (add the A B C D chips), narration voice as the scheduled prompt says.
 - **Delivery:** INDEX.md mode column `quiz:<realm>`; the caption lists the four options and their unlocked names.
 
+**Owner request (2026-12-08) — style lessons from a second reference short ("A Villain Or Hero ⚡", 2:11, a superpower "In this world" story).** The owner asked to
+copy its skies, storytelling, camera, effects and lighting in every future episode. Copy the CRAFT only: never its premise (powers jumping into the nearest kid), its characters
+(a sun-logo #1 hero, a lightning villain) or its twist. Applies to standalones, series parts and quizzes:
+- **Skies, day:** deep-blue sky that pales toward the horizon, with big soft cumulus sitting LOW behind the set (not overhead) and crisp sun shadows. Use `dayLight()` + `clouds()` and
+  frame wides and low angles with ≥ 40 % sky, so the clouds read in at least 3 shots per daytime episode.
+- **Skies, night:** never black. Saturated navy/royal-blue sky (`look='night'`, sky colour ≈ 0x1a2f6e at the top → 0x3a5bb0 at the horizon), a dense starfield (`stars(S, 400+)`),
+  cool moonlight rim on every character, far layered hill/mountain silhouettes, and lit windows as glowing dots. A dreamlike "memory/vision" scene may tint the night magenta-violet
+  with faint constellation lines and `S.userData.comp = 1.5`.
+- **Storytelling beats:** (1) the rule in line 2, then 2–3 one-line PROOF vignettes that show the rule on strangers (each a different setting, each funny or striking) — they
+  replace the warm-up gag and still fit the 2026-11-27 rule (narrator and problem by ~10–12 s); (2) the narrator gets pulled in by a single event they witness; (3) a character's last words or a warning plants the mystery; (4) clear stakes said in
+  one line (what happens to people like the narrator if anyone finds out); (5) the reveal flips who the audience trusted; (6) PLANT a visual early (a poster, billboard, logo, toy, sign)
+  that pays off at the end; (7) end on a cliffhanger that lands on a face, line ≤ 6 words. Hide the twist from the hook: line 1 shows the climax's spectacle, not its answer.
+- **Camera:** keep the 1–2 s cutting rule (the reference never holds a shot past 3 s: 45 cuts in 131 s); inside long fights, keep ONE camera that tracks the action with whip pans between the fighters and a tilt
+  down to the narrator watching. Slow push-in on every spoken line, low "hero" angle on anyone with power, top-down or high angle for beds/floors/small rooms, over-the-shoulder
+  shots of the narrator watching something big. Impacts get a camera shake (copy `shake()` from `episodes/009-copycat/common.js`).
+- **Effects:** give every power or magic its OWN colour and keep it all episode (e.g. pink, ice-blue, violet-black, orange-gold) so viewers read who is who at a glance.
+  Build effects from the existing helpers: `aura44` swirling motes around a powered body, `lightStream` for anything moving from one body to another, `burst44` + `dust44` +
+  `gravel44` on impacts, the rain system's `lightning` + `R.flash(t)` for electric strikes, and a 2–4 frame white full-screen flash on the episode's biggest hit. Add floating dark
+  particles drifting off villains/creatures, and small sparks off fingertips when a character first discovers a power. New effect helpers go in that episode's sets file and KIT.md.
+- **Lighting:** cool blue base for night and interior-night scenes with ONE warm accent (a sign, a window, a logo, a lamp) in most shots; strong bloom on everything that glows.
+  Use colour to tell the story: let a scene's colour temperature shift when the mood flips (e.g. a cool room flooding warm when a "friendly" figure arrives, a hint that something is off).
+- Check at step 5: confirm no shot holds past 3 s, list each power's colour in notes.md, and confirm the planted visual appears at least twice before its payoff.
+
 **Owner request (2026-12-01) — "the grandiose feel" of the big channels in this niche.** The owner shared a reference short (a giant crossing a cracked desert)
 and asked for: realistic environment textures, the lighting, shadows and colouring of the sets, smooth character animation, and a camera that is always moving.
 What makes that reference look expensive, and what is now built in:
