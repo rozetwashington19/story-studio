@@ -198,7 +198,11 @@ def tick():            # quiz countdown tick: a dry woodblock click with a short
     c = hp(noise(0.006), 3000) * 0.6; out[:len(c)] += c; return out
 def powerup():         # quiz payoff sting ("___ UNLOCKED"): a fast rising sweep into a bright chime
     up = sweep(320, 1500, 0.28, 1.6) * env(int(0.28 * SR), 0.01, 0.25, 1.5) * 0.7; ch = chime(); out = np.zeros(int(0.22 * SR) + len(ch)); out[:len(up)] += up; out[int(0.22 * SR):] += ch; return out
-SOUNDS = {'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+def crow():            # a rooster: cock-a-doodle-doo in four nasal notes (episode 045)
+    return cat(quack(760, 0.12), quack(940, 0.1), quack(1080, 0.3), quack(900, 0.5), gap=0.04)
+def munch(n=3, gap=0.11):   # something large chewing cloth: soft crunchy bites (episode 045)
+    return cat(*[lp(bp(noise(0.09), 300, 2600) * env(int(0.09 * SR), 0.004, 0.05), 3000) * (1.0 - 0.1 * i) + 0.5 * thud()[:int(0.09 * SR)] for i in range(n)], gap=gap)
+SOUNDS = {'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,
