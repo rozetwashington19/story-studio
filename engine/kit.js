@@ -47,6 +47,7 @@ export * from './sets42.js';
 export * from './sets43.js';
 export * from './sets44.js';
 export * from './sets45.js';
+export * from './sets46.js';
 export * from './clouds.js';
 export * from './outfits.js';
 export * from './themes.js';
