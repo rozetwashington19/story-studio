@@ -226,3 +226,4 @@ export function anticipate(t, t0, k = 1) { const u = (t - (t0 - 0.25)) / 0.25; i
 // SHOTS = [hook(SHOTS_B[9], { at: 1.2, len: 3.5 }), ...SHOTS_A, ...SHOTS_B]  — reuses the climax shot's builder for script line 1,
 // playing it from `at` s of an assumed `len`-s shot (pick the most dramatic moment). Put a 'rewind' sfx at the end of line 1.
 export const hook = (shotFn, { at = 0.8, len = 3.0, speed = 1 } = {}) => (S, cam) => { const u = shotFn(S, cam); S.userData.hook = true; return (t, dur) => u(at + t * speed, len); };
+export * from './sets48.js';

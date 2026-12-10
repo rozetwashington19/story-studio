@@ -1,0 +1,14 @@
+{"title": ["WHAT KNIGHT", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "CHARGE IT", "card": 10, "path": [15, 21], "unlock": 21, "name": "STORMBREAKER", "power": "LIGHTNING POWERS UNLOCKED", "name_word": "Stormbreaker", "power_word": "Lightning"},
+  {"text": "SHIELD WREN", "card": 11, "path": [22, 28], "unlock": 28, "name": "IRONCLAD", "power": "STEEL SKIN UNLOCKED", "name_word": "Ironclad", "power_word": "Steel"},
+  {"text": "JUMP ON ITS BACK", "card": 12, "path": [29, 35], "unlock": 35, "name": "DRAGONHEART", "power": "DRAGON BOND UNLOCKED", "name_word": "Dragonheart", "power_word": "Dragon"},
+  {"text": "RUN AND HIDE", "card": 13, "path": [36, 42], "unlock": 42, "name": "PHANTOM KNIGHT", "power": "INVISIBILITY UNLOCKED", "name_word": "Phantom", "power_word": "Invisibility"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"dragon": "villain", "dragon's": "villain", "fire": "villain", "Fire": "villain", "smoke": "villain", "hungry": "villain", "knight": "hero", "Wren": "hero", "Stormbreaker": "hero", "Ironclad": "hero", "Dragonheart": "hero", "Phantom": "hero", "Knight": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "18": {"lightning": "A"}, "21": {"Lightning": "A", "powers": "A", "unlocked": "A"}, "25": {"steel": "B", "shining": "B"}, "28": {"Steel": "B", "skin": "B", "unlocked": "B"},
+  "35": {"Dragon": "C", "bond": "C", "unlocked": "C"}, "40": {"invisible": "D"}, "42": {"Invisibility": "D", "unlocked": "D"}}}

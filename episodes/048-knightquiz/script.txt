@@ -1,0 +1,44 @@
+{tense} What kind of knight would you be? [pause]
+Your choice decides the power you unlock.
+It's tournament day at Castle Brightmoor.
+You're only the stable kid. No armor. No sword.
+Then a shadow sweeps over the field,
+{tense} and a dragon lands right on the jousting track.
+It's huge. It's hungry. And it's breathing smoke.
+And little Prince Wren is stuck in its path. [pause]
+{excited} So, what do you do?
+Option A: grab a lance and charge it.
+Option B: protect Wren with a shield.
+Option C: jump onto its back.
+Option D: run away and hide. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you jump on the old plow horse.
+You grab a lance and charge!
+The dragon swats it. The lance snaps in half.
+{tense} Then the sky cracks, and lightning hits your broken lance.
+It doesn't hurt. Your hair stands straight up.
+You point it. Zap! The dragon flees, tail smoking.
+{excited} You are Stormbreaker. Lightning powers, unlocked! [pause]
+{tense} If you picked B, you grab a shield and run to Wren.
+The dragon takes a huge breath.
+Fire pours down. The shield burns away.
+But you don't. Your skin turns to shining steel.
+The fire just tickles. You actually laugh.
+The dragon checks its own mouth, confused.
+{excited} You are Ironclad. Steel skin, unlocked! [pause]
+If you picked C, you climb the royal stands,
+and leap right onto the dragon's neck!
+{excited} It bucks. It spins. It shoots into the sky.
+You hold on, above the clouds, screaming.
+Then it slows down, and starts to purr.
+Nobody ever dared to ride it. Now it's yours.
+{excited} You are Dragonheart. Dragon bond, unlocked! [pause]
+If you picked D, you run.
+You dive into the armor tent and hide in a rusty suit.
+{tense} The dragon rips the whole tent away.
+It stares right at you, and sees nothing.
+You look down. Your hands are gone. You're invisible!
+You grab Wren, tickle its nose, and it sneezes itself away.
+{excited} You are the Phantom Knight. Invisibility, unlocked! [pause]
+So, which knight did you get?
+Comment your letter! [pause]
