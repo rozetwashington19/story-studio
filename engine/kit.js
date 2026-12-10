@@ -228,3 +228,4 @@ export function anticipate(t, t0, k = 1) { const u = (t - (t0 - 0.25)) / 0.25; i
 export const hook = (shotFn, { at = 0.8, len = 3.0, speed = 1 } = {}) => (S, cam) => { const u = shotFn(S, cam); S.userData.hook = true; return (t, dur) => u(at + t * speed, len); };
 export * from './sets48.js';
 export * from './sets49.js';
+export * from './sets50.js';
