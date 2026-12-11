@@ -1,0 +1,14 @@
+{"title": ["WHAT PIRATE", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "FIRE THE CANNON", "card": 10, "path": [15, 21], "unlock": 21, "name": "CAPTAIN CRUSH", "power": "SUPER STRENGTH UNLOCKED", "name_word": "Captain", "power_word": "Super"},
+  {"text": "SAVE NIBS", "card": 11, "path": [22, 28], "unlock": 28, "name": "TIDECALLER", "power": "WATER POWERS UNLOCKED", "name_word": "Tidecaller", "power_word": "Water"},
+  {"text": "THROW THE TREASURE", "card": 12, "path": [29, 35], "unlock": 35, "name": "GOLDHAND", "power": "GOLDEN TOUCH UNLOCKED", "name_word": "Goldhand", "power_word": "Golden"},
+  {"text": "HIDE IN A BARREL", "card": 13, "path": [36, 42], "unlock": 42, "name": "MORPH", "power": "SHAPESHIFTING UNLOCKED", "name_word": "Morph", "power_word": "Shapeshifting"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"kraken": "villain", "kraken's": "villain", "tentacle": "villain", "Tentacles": "villain", "angry": "villain", "pirate": "hero", "Nibs": "hero", "Captain": "hero", "Crush": "hero", "Tidecaller": "hero", "Goldhand": "hero", "Morph": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "19": {"iron": "A"}, "21": {"Super": "A", "strength": "A", "unlocked": "A"}, "25": {"sea": "B"}, "26": {"water": "B"}, "27": {"wave": "B"}, "28": {"Water": "B", "powers": "B", "unlocked": "B"},
+  "32": {"glow": "C"}, "33": {"gold": "C"}, "35": {"Golden": "C", "touch": "C", "unlocked": "C"}, "39": {"baby": "D"}, "40": {"anything": "D"}, "42": {"Shapeshifting": "D", "unlocked": "D"}}}

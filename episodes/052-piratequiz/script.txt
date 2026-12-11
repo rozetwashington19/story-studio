@@ -1,0 +1,44 @@
+{tense} What kind of pirate would you be? [pause]
+Your choice decides the power you unlock.
+You sail on the Lucky Barnacle.
+You only scrub the deck. No sword. No hat.
+Then the sea starts to bubble,
+{tense} and a giant kraken rises beside the ship.
+It's huge. It's angry. It's hugging the whole ship.
+And little Nibs is stuck in the crow's nest. [pause]
+{excited} So, what do you do?
+Option A: fire the cannon.
+Option B: climb up and save Nibs.
+Option C: throw it the treasure.
+Option D: hide in a barrel. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you run to the cannon.
+You light the fuse, and cover your ears.
+Boom! The kraken catches it, and eats it.
+{tense} A tentacle grabs you. So you grab it back.
+It can't pull away. Your arms feel like iron.
+You swing the kraken around, and throw it over the horizon.
+{excited} You are Captain Crush. Super strength, unlocked! [pause]
+{tense} If you picked B, you climb the ropes to Nibs.
+Almost there, a tentacle snaps the mast.
+You grab Nibs, and you both fall.
+But the sea rises, and catches you like a hand.
+You point. The water follows your finger.
+So you raise one giant wave, and sweep the kraken away.
+{excited} You are Tidecaller. Water powers, unlocked! [pause]
+If you picked C, you drag out the treasure.
+You throw it a handful of gold.
+{excited} It sniffs it. It hates it. It throws it back.
+One strange coin sticks to your hand, and glows.
+You poke a tentacle. It turns to solid gold.
+The kraken loves it. It swims off to show everyone.
+{excited} You are Goldhand. Golden touch, unlocked! [pause]
+If you picked D, you jump into a barrel.
+You shut the lid, and wish you were anything else.
+{tense} The kraken lifts the barrel, and peeks inside.
+It sees a baby kraken, wearing your bandana.
+You look down. Tentacles! You can turn into anything.
+It gasps, pats your head, and tiptoes away.
+{excited} You are Morph. Shapeshifting, unlocked! [pause]
+So, which pirate did you get?
+Comment your letter! [pause]
