@@ -229,3 +229,4 @@ export const hook = (shotFn, { at = 0.8, len = 3.0, speed = 1 } = {}) => (S, cam
 export * from './sets48.js';
 export * from './sets49.js';
 export * from './sets50.js';
+export * from './sets51.js';
