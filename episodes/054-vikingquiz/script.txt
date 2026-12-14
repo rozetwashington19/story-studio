@@ -1,0 +1,44 @@
+{tense} What kind of Viking would you be? [pause]
+Your choice decides the power you unlock.
+You live in the village of Ravenfjord.
+You only feed the goats. No axe. No helmet.
+Then the mountain starts to shake,
+{tense} and a giant frost wolf walks out of the storm.
+It's huge. It's hungry. It's taller than the longhouse.
+And little Runa is ice fishing. She hasn't noticed. [pause]
+{excited} So, what do you do?
+Option A: blow the war horn.
+Option B: run and grab Runa.
+Option C: trick the wolf.
+Option D: hide with the goats. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you run to the war horn.
+You take a deep breath, and blow.
+It only squeaks. The wolf laughs at you.
+{tense} So you get mad, and you just yell.
+Your voice hits it like thunder.
+The wolf goes flying, right over the mountain.
+{excited} You are Warcry. Thunder voice, unlocked! [pause]
+{tense} If you picked B, you run onto the ice.
+You grab Runa. The wolf jumps.
+You shut your eyes, and nothing happens.
+You look up. The wolf hangs in the air.
+Even the snow has stopped. You froze time.
+So you step aside, and snap your fingers. Splash!
+{excited} You are Timekeeper. Time stop, unlocked! [pause]
+If you picked C, you point behind the wolf.
+"Look! A bigger wolf!" It turns around.
+{excited} Nothing's there. Now it's really angry.
+You wish there was one, and your hands start to glow.
+A golden wolf appears, twice its size.
+It's only light. But the frost wolf runs away crying.
+{excited} You are Mirage. Illusion powers, unlocked! [pause]
+If you picked D, you dive into the goat shed.
+You hide in the hay, and whisper, "Help."
+{tense} The wolf rips the roof off, and looks inside.
+But the goats heard you. Every single word.
+They line up. They lower their horns. They charge!
+They butt the wolf, all the way back up the mountain.
+{excited} You are the Goat Lord. Goat army, unlocked! [pause]
+So, which Viking did you get?
+Comment your letter! [pause]

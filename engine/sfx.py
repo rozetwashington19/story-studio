@@ -202,7 +202,21 @@ def crow():            # a rooster: cock-a-doodle-doo in four nasal notes (episo
     return cat(quack(760, 0.12), quack(940, 0.1), quack(1080, 0.3), quack(900, 0.5), gap=0.04)
 def munch(n=3, gap=0.11):   # something large chewing cloth: soft crunchy bites (episode 045)
     return cat(*[lp(bp(noise(0.09), 300, 2600) * env(int(0.09 * SR), 0.004, 0.05), 3000) * (1.0 - 0.1 * i) + 0.5 * thud()[:int(0.09 * SR)] for i in range(n)], gap=gap)
-SOUNDS = {'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+# Episode 054 (the Viking quiz): goats, a war horn, a very large wolf
+def bleat(d=0.5, f0=430):   # a goat: nasal sawtooth with a fast wobble ("meh-eh-eh")
+    n = int(d * SR); tt = t_(d); f = f0 * (1 + 0.035 * np.sin(2 * np.pi * 11 * tt)) * np.linspace(1.04, 0.92, n); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    return (bp(saw, 700, 1400) + 0.8 * bp(saw, 1700, 3000)) * (0.7 + 0.3 * np.sin(2 * np.pi * 11 * tt)) * env(n, 0.03, 0.12, 2.0)
+def bleats(n=4, gap=0.08): return cat(*[bleat(RNG.uniform(0.3, 0.5), RNG.uniform(360, 520)) * RNG.uniform(0.6, 1.0) for i in range(n)], gap=gap)
+def warhorn(d=1.5):         # a deep brass blast that swells
+    tt = t_(d); f = 98 * (1 + 0.01 * np.sin(2 * np.pi * 5 * tt)); ph = 2 * np.pi * np.cumsum(np.full(len(tt), 1.0) * f) / SR; x = np.sin(ph) + 0.6 * np.sign(np.sin(ph)) + 0.4 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph)
+    return lp(x, 900) * 0.6 * np.minimum(1, tt / 0.12) * np.minimum(1, (d - tt) / 0.3)
+def growl(d=1.3):           # a huge animal growling: low rumble chopped at ~28 Hz
+    tt = t_(d); x = lp(noise(d), 260) + 0.6 * np.sin(2 * np.pi * 58 * tt) + 0.3 * bp(noise(d), 500, 1200); return x * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 28 * tt))) * np.sin(np.linspace(0, np.pi, len(tt))) ** 0.7
+def yelp(d=0.32):           # the same animal, surprised
+    return (sweep(1100, 520, d, 0.5) + 0.5 * sweep(2200, 1040, d, 0.5)) * env(int(d * SR), 0.01, 0.12)
+def whimper(d=0.9):         # ... and running away
+    return cat(yelp(0.22) * 0.8, yelp(0.2) * 0.65, yelp(0.26) * 0.5, gap=0.08)
+SOUNDS = {'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,

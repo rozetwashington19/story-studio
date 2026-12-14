@@ -1,0 +1,14 @@
+{"title": ["WHAT VIKING", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "BLOW THE WAR HORN", "card": 10, "path": [15, 21], "unlock": 21, "name": "WARCRY", "power": "THUNDER VOICE UNLOCKED", "name_word": "Warcry", "power_word": "Thunder"},
+  {"text": "GRAB RUNA", "card": 11, "path": [22, 28], "unlock": 28, "name": "TIMEKEEPER", "power": "TIME STOP UNLOCKED", "name_word": "Timekeeper", "power_word": "Time"},
+  {"text": "TRICK THE WOLF", "card": 12, "path": [29, 35], "unlock": 35, "name": "MIRAGE", "power": "ILLUSION POWERS UNLOCKED", "name_word": "Mirage", "power_word": "Illusion"},
+  {"text": "HIDE WITH THE GOATS", "card": 13, "path": [36, 42], "unlock": 42, "name": "GOAT LORD", "power": "GOAT ARMY UNLOCKED", "name_word": "Goat", "power_word": "army"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"wolf": "villain", "frost": "villain", "hungry": "villain", "angry": "villain", "Viking": "hero", "Runa": "hero", "Warcry": "hero", "Timekeeper": "hero", "Mirage": "hero", "Lord": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "18": {"yell": "A"}, "19": {"thunder": "A"}, "21": {"Thunder": "A", "voice": "A", "unlocked": "A"}, "25": {"hangs": "B"}, "26": {"stopped": "B", "time": "B"}, "27": {"snap": "B"}, "28": {"Time": "B", "stop": "B", "unlocked": "B"},
+  "32": {"glow": "C"}, "33": {"golden": "C"}, "34": {"light": "C"}, "35": {"Illusion": "C", "powers": "C", "unlocked": "C"}, "39": {"goats": "D", "heard": "D"}, "40": {"charge": "D"}, "42": {"Goat": "D", "army": "D", "unlocked": "D"}}}
