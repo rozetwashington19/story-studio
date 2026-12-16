@@ -1,0 +1,44 @@
+{tense} What kind of ninja would you be? [pause]
+Your choice decides the power you unlock.
+You live in the hidden village of Mistfall.
+You only sweep the dojo. No sword. No mask.
+Then the great gate starts to crack,
+{tense} and a giant red ogre kicks it down.
+It's huge. It's grumpy. It's taller than the pagoda.
+And little Suki is fast asleep, right in its way. [pause]
+{excited} So, what do you do?
+Option A: fight it with your broom.
+Option B: run and grab Suki.
+Option C: throw a smoke bomb.
+Option D: hide under a basket. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you charge with your broom.
+You whack its toe. It doesn't even blink.
+So you swing harder, and you start to spin.
+{tense} Faster, and faster. You can't stop.
+The wind lifts petals, roof tiles, and one giant ogre.
+It spins up into the clouds, and it's gone.
+{excited} You are Cyclone. Wind powers, unlocked! [pause]
+{tense} If you picked B, you run and grab Suki.
+The giant club comes down, right on top of you.
+Poof! Now you're standing on the pagoda roof.
+The ogre swings again. Poof! You're behind it.
+It spins around, swings, and hits its own foot.
+It hops out of the village, howling.
+{excited} You are Shadowstep. Teleport powers, unlocked! [pause]
+If you picked C, you throw a smoke bomb.
+It's not a smoke bomb. It's your lunch.
+{excited} The ogre eats it. Now it wants more.
+You clap your hands in panic, and bang!
+The smoke clears, and there are fifty of you.
+Fifty ninjas yell, "Boo!" The ogre faints.
+{excited} You are Legion. Clone powers, unlocked! [pause]
+If you picked D, you dive under a basket.
+You hug your knees, and wish it was smaller.
+{tense} The ogre lifts the basket, and roars.
+But the roar comes out as a tiny squeak.
+You look down. It's the size of a mouse.
+Suki wakes up, and puts it in a teacup.
+{excited} You are Downsize. Shrink powers, unlocked! [pause]
+So, which ninja did you get?
+Comment your letter! [pause]

@@ -1,0 +1,16 @@
+{"title": ["WHAT NINJA", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "FIGHT WITH YOUR BROOM", "card": 10, "path": [15, 21], "unlock": 21, "name": "CYCLONE", "power": "WIND POWERS UNLOCKED", "name_word": "Cyclone", "power_word": "Wind"},
+  {"text": "GRAB SUKI", "card": 11, "path": [22, 28], "unlock": 28, "name": "SHADOWSTEP", "power": "TELEPORT UNLOCKED", "name_word": "Shadowstep", "power_word": "Teleport"},
+  {"text": "THROW A SMOKE BOMB", "card": 12, "path": [29, 35], "unlock": 35, "name": "LEGION", "power": "CLONE POWERS UNLOCKED", "name_word": "Legion", "power_word": "Clone"},
+  {"text": "HIDE UNDER A BASKET", "card": 13, "path": [36, 42], "unlock": 42, "name": "DOWNSIZE", "power": "SHRINK POWERS UNLOCKED", "name_word": "Downsize", "power_word": "Shrink"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"ogre": "villain", "grumpy": "villain", "roars": "villain", "roar": "villain", "ninja": "hero", "ninjas": "hero", "Suki": "hero", "Cyclone": "hero", "Shadowstep": "hero", "Legion": "hero", "Downsize": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "17": {"spin": "A"}, "18": {"Faster": "A", "faster": "A"}, "19": {"wind": "A"}, "21": {"Wind": "A", "powers": "A", "unlocked": "A"},
+  "24": {"Poof": "B"}, "25": {"Poof": "B", "behind": "B"}, "28": {"Teleport": "B", "powers": "B", "unlocked": "B"},
+  "32": {"bang": "C"}, "33": {"fifty": "C"}, "34": {"Fifty": "C", "Boo": "C"}, "35": {"Clone": "C", "powers": "C", "unlocked": "C"},
+  "37": {"smaller": "D"}, "39": {"tiny": "D", "squeak": "D"}, "40": {"mouse": "D"}, "42": {"Shrink": "D", "powers": "D", "unlocked": "D"}}}
