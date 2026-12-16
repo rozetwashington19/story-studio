@@ -1,0 +1,148 @@
+// Episode 057 (I Brought a Tuba to the Quiet Town) — lines 42–59: the ear, the last note, the clap, the loud town, the water tower.
+import * as THREE from 'three';
+import { idle, walk, D, camPath as C, seg, hit, talk, lookAt, anticipate, POSES, SIT, pinky, crowd33, dust44, burst44, rings54, tint54, feet26, label57, drum57, horn57, pillow57, fireworks57, ring57, waterTower57 } from '../../engine/kit.js';
+import { bonnie, mayor, shush, figg, towns, mk, ps, ramp, sm, lerp, place, faceCam, hd, hw, hn, sml, shake, look, face, V, W, TUBA, PLAY, BOARD, MAIL, P57, slopeY57, SS } from './common.js';
+import { GOLD, notes, mtCam } from './shots_a.js';
+import { BM, KN } from './shots_b.js';
+
+const FM = [3.9, 1.5, -3.0];                                         // Mr. Figg's mark on the platform
+const SIT_AT = P57.sit;
+const NIGHT = (S, cam, o = {}) => { const E = W(S, cam, 'night', { boards: false, roof: false, ...o }); E.cap.visible = false; E.eyes(0); return E; };
+// the Shush kneeling over the bandstand: lean l (arms stay planted), head turn tr, ear swivel
+const over = (A, t, l, tr = 0, o = {}, extra = {}) => A.U(t, { lean: l, rFwd: l * 0.95, lFwd: l * 0.95, rUp: 6, lUp: 6, nod: 18 - tr * 0.1, turn: tr, ...extra }, o);
+// the new town band, facing the mountain: Bonnie (tuba), Mr. Figg (triangle), the mayor (drum), the mailman (cornet)
+const newBand = (S) => { const B = bonnie(S, 'cheerful', BM, 180), F = figg(S, 'happy', FM, 180, { tri: true }), M = mk(S, { ...MAIL, outfit: [...MAIL.outfit, ['boots', { col: 0x5a3a22 }]] }, 'mail', 'cheerful', [0, 1.5, 0.3], 180); const Y = mayor(S, 'cheerful', [-3.9, 1.5, -2.6], 180); Y.board.visible = false; const dm = drum57(); dm.scale.setScalar(0.62); dm.position.set(0, 0.7, 1.35); Y.body.add(dm); const hn_ = horn57(); hn_.scale.setScalar(1.5); S.add(hn_); [B, F, M, Y].forEach(a => { if (a.blob) a.blob.visible = false; });
+  const U = (t, k = 1, jazz = 0) => { const jz = (i) => ({ rUp: 4 + Math.sin(t * 26 + i) * 4, lUp: 4 - Math.sin(t * 26 + i) * 4, rFwd: 132 + Math.sin(t * 26 + i) * 8, lFwd: 132 - Math.sin(t * 26 + i) * 8 }); B.pose(ps(idle(t, 1, 1), TUBA, PLAY(t, k))); Y.pose(ps(idle(t, 1, 2), jazz ? jz(1) : { rFwd: 52 + Math.sin(t * 14) * 26 * k, lFwd: 52 - Math.sin(t * 14) * 26 * k, rUp: -14, lUp: -14, bob: Math.abs(Math.sin(t * 7)) * 0.06 * k }));
+    M.pose(ps(idle(t, 1, 3), jazz ? jz(2) : { rFwd: 118, lFwd: 112, rUp: -22, lUp: -16, nod: -8, bob: Math.abs(Math.sin(t * 7 + 1)) * 0.06 * k, bodyTilt: Math.sin(t * 3.5) * 4 * k })); M.root.updateMatrixWorld(true); hn_.position.copy(M.body.localToWorld(V(0, 2.5, 1.0))); hn_.rotation.set(-0.15, M.root.rotation.y, 0); hn_.visible = !jazz;
+    const dg = Math.max(0, Math.sin(t * 7)) * k; F.pose(ps(idle(t, 1, 4), jazz ? jz(3) : { lFwd: 92, lUp: -6, rFwd: 70 + dg * 22, rUp: -26, bob: Math.abs(Math.sin(t * 7)) * 0.05 * k })); F.H(t, k * 0.4); };
+  return { B, F, M, Y, U, all: [B, F, M, Y] }; };
+// the water tower in the Shush's hands (between both, or hanging from the right one)
+const towerIn = (tw, A, both = true, dy = -9) => { const r = pinky(A, 'R'); if (both) { const l = pinky(A, 'L'); tw.position.set((r.x + l.x) / 2, (r.y + l.y) / 2 + dy, (r.z + l.z) / 2 + 2); } else tw.position.set(r.x, r.y + dy, r.z + 1); };
+const SE = (cam, p, look0 = [-6, 18, -38], look1 = [-6, 20, -38], lens = 22) => C(cam, p, [26, 2.4, 22], [24.5, 2.8, 20.5], look0, look1, lens);
+
+export const SHOTS_C = [
+  // 42 — My knees were playing a different song.
+  //   Blocking: her boots on the boards: both knees knocking together double-time, little notes popping off them.
+  //   Camera: floor-level close from behind her, the giant's indigo legs out of focus beyond the rail (lens 36).
+  (S, cam) => { const E = NIGHT(S, cam); E.key(2, 3, 0, 1.8, 0, 0xffd8a0, 24); const A = shush(S, 'flat', KN); const B = bonnie(S, 'wince', BM, 180); const nt = notes(S, 6);
+    return (t, d) => { E.update(t); over(A, t, 12); E.giant(-40, 40, 0, 0.35); const kk = Math.sin(t * 30); B.pose(ps(TUBA, PLAY(t, 1), { rLegOut: -5 + kk * 7, lLegOut: -5 + kk * 7, rLeg: 6 + kk * 3, lLeg: 6 - kk * 3, bob: -0.12 + Math.abs(kk) * 0.03 })); nt.update(t, { x: 0, y: 2.5, z: -4.2 }, 1, { up: 2.2, spread: 2.2, size: 0.4, speed: 1.3 });
+      C(cam, t / d, [2.6, 2.3, 0.4], [2.2, 2.5, -0.4], [0, 2.7, -4.4], [0, 2.9, -4.4], 34); }; },
+  // 43 — It bent down until one giant ear filled the sky.   (THE HOOK SHOT: frame 0 of the video is ~30 % in)
+  //   Blocking: the roofless bandstand, Bonnie small with her back to us, still playing. The Shush bends over her — the face comes down out of the stars — then the head turns and one ear like a sail swings round and hangs over the platform.
+  //   Camera: low over her shoulder looking straight up, pushing in; shake as it leans (lens 20).
+  (S, cam) => { const E = NIGHT(S, cam); const A = shush(S, 'flat', KN); const B = bonnie(S, 'wince', BM, 180); const nt = notes(S, 12), rg = rings54(S, 5, GOLD);
+    return (t, d) => { E.update(t); const l = lerp(10, 58, sm(t, d * 0.02, d * 0.5)), tr = sm(t, d * 0.52, d * 0.86) * 82; over(A, t, l, tr, { sw: sm(t, d * 0.55, d * 0.9) * 1.25, flap: 0.05, twitch: 1.6 }, { tilt: -sm(t, d * 0.55, d * 0.9) * 8 }); face(A, t, [[0, 'flat'], [d * 0.5, 'eyebrow']]); E.giant(14, 8, 14, 0.22, 0xffe0b0); E.bandLight(1);
+      B.pose(ps(TUBA, PLAY(t, 1), { tilt: Math.sin(t * 26) * 1.0, nod: -24 })); const b = B.bell(); nt.update(t, b, 1, { up: 8, spread: 4, size: 0.8, speed: 0.6 }); rg(t, [b.x, b.y, b.z], [0, 1, -0.5], 1, { len: 16, r0: 0.8, grow: 6, rate: 1.4 });
+      C(cam, t / d, [9.4, 1.7, 15], [8.2, 2.1, 13], [0, 10.5, -7], [0, 12, -7], 20); shake(cam, t, d * 0.1, 0.6, d * 0.4); }; },
+  // 44 — I reached the last bar, and stopped. Not my note.
+  //   Blocking: Bonnie plays the last bar, and lifts her mouth off the tuba. Silence. She opens her eyes — and looks back over her shoulder at the steps, where Mr. Figg stands with his triangle.
+  //   Camera: close on her from outside the north rail, the lamp-lit steps soft behind her (lens 34).
+  (S, cam) => { const E = NIGHT(S, cam); E.key(-3.5, 7.5, -9.5, 1.5, 0, 0xffd8a0, 30); E.key(0, 5, 13, 1.8, 1, 0xffd8a0, 26); const A = shush(S, 'eyebrow', KN); const B = bonnie(S, 'wince', BM, 180); const F = figg(S, 'nervous', [0, 0, 11], 180, { tri: true }); const nt = notes(S, 10);
+    return (t, d) => { E.update(t); over(A, t, 58, 82, { sw: 1.25, twitch: 2 }, { tilt: -8 }); E.giant(0, 6, 4, 0.09, 0xffe0b0); const st = d * 0.4, pk = 1 - sm(t, st - 0.2, st); B.pose(ps(idle(t), TUBA, PLAY(t, pk), { nod: 6 * (1 - pk) }, hit([[d * 0.56, { turn: 0 }], [d * 0.72, { turn: 66, bodyTurn: 14 }]], t))); face(B, t, [[0, 'wince'], [st + 0.1, 'determined'], [d * 0.74, 'softsmile']]); nt.update(t, B.bell(), pk, { up: 8, spread: 4, size: 0.8, speed: 0.6 });
+      F.pose(ps(idle(t), { lFwd: 80, lUp: -4, rFwd: 50, rUp: -16, tilt: Math.sin(t * 28) })); F.H(t, 1);
+      C(cam, t / d, [-1.9, 5.8, -9.8], [-1.5, 5.9, -9.0], [0, 6.25, -4.4], [0, 6.25, -4.4], 34); }; },
+  // 45 — Old Mr. Figg came shuffling up the steps, his triangle shaking.
+  //   Blocking: (a) Mr. Figg, ninety-one, takes the three steps one at a time, the triangle trembling on its string; two neighbours peek round the newel posts behind him. (b) he crosses the platform to Bonnie's side; above them both, the ear waits.
+  //   Camera: (a) from the platform looking down the steps at him (lens 30); (b) low and wide from the south-east: two tiny people, one enormous ear (lens 20).
+  (S, cam) => { const E = NIGHT(S, cam); E.key(1.4, 6, 4, 0.4, 0, 0xffd8a0, 30); E.bandLight(0.4); const A = shush(S, 'eyebrow', KN); const B = bonnie(S, 'softsmile', BM, 150); const F = figg(S, 'nervous', [0, 0, 10.6], 180, { tri: true }); const P = [towns(S, 3, 'bugeyes', [-5.6, -1.9, 12.6], 170), towns(S, 8, 'ooh', [5.8, -1.9, 13.2], -170)];
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.5]); over(A, t, 58, 82, { sw: 1.25, twitch: 2.2 }, { tilt: -8 }); E.giant(0, 6, 4, 0.09, 0xffe0b0); const L = d * 0.5; let z, y; if (k === 0) { const u = t / L; z = lerp(10.8, 6.3, u); y = 1.5 * sm(-z, -8.9, -6.2); } else { const u = sm(t, L, d * 0.92); z = lerp(3.2, FM[2], u); y = 1.5; place(F, lerp(0.6, FM[0], u), y, z, 180); } if (k === 0) place(F, 0, y, z, 180);
+      const w = walk(t, 0.62, 16); F.pose(ps({ rLeg: w.rLeg, lLeg: w.lLeg, bob: w.bob * 0.5 }, { lFwd: 86, lUp: -4, rFwd: 56, rUp: -18, lean: 9, nod: 4, tilt: Math.sin(t * 28) * 1.2 })); F.H(t, 1); face(F, t, [[0, 'nervous'], [d * 0.55, 'determined']]);
+      B.pose(ps(idle(t), TUBA, look(lookAt(B, hw(F)), 0.6))); P.forEach((a, i) => a.pose({ tilt: Math.sin(t * 2 + i) * 3, nod: -10, rUp: 20, lUp: 20 }));
+      if (k === 0) C(cam, p, [1.6, 5.6, 0.8], [1.3, 5.2, 2.0], [0, 3.7, 8.6], [0, 4.2, 7.6], 30); else C(cam, p, [1.4, 1.9, 16.5], [1.0, 2.2, 14.5], [0, 9.5, -4], [0, 10.5, -4], 20); }; },
+  // 46 — Ding.
+  //   Blocking: the triangle, the beater, one touch. A ring of gold light rolls out of it and keeps going.
+  //   Camera: macro on the triangle (lens 50); it trembles after the hit.
+  (S, cam) => { const E = NIGHT(S, cam); E.key(6, 6.5, -6.5, 0.5, 0, 0xffd8a0, 24); E.bandLight(0.3); const A = shush(S, 'eyebrow', KN); const F = figg(S, 'determined', FM, 180, { tri: true }); const B = bonnie(S, 'softsmile', BM, 180); const rg = ring57(S, GOLD, 0.03), rg2 = ring57(S, 0xfff0c0, 0.02); const L = new THREE.PointLight(GOLD, 0, 30, 1.4); S.add(L);
+    return (t, d) => { E.update(t); over(A, t, 58, 82, { sw: 1.25, twitch: 0 }, { tilt: -8 }); const ht = 0.12; F.pose(ps({ lFwd: 96, lUp: -8, rUp: -30 }, hit([[0, { rFwd: 60 }], [ht, { rFwd: 96 }], [ht + 0.2, { rFwd: 74 }]], t))); F.H(t, 0); const q = F.tri.position; F.tri.rotation.z = Math.sin((t - ht) * 40) * 0.2 * (t > ht ? Math.exp(-(t - ht) * 3) : 0); F.beat.position.set(q.x + 0.5 - hn([[0, 0], [ht, 0.42], [ht + 0.2, 0.2]], t), q.y - 0.1, q.z - 0.1); F.beat.rotation.set(0, 0, 0.9);
+      B.pose(ps(idle(t), TUBA)); const u = (t - ht) / 1.1; rg(u, [q.x, q.y, q.z], 26, [0.6, 0.1, -0.8]); rg2((t - ht - 0.12) / 1.1, [q.x, q.y, q.z], 18, [0.6, 0.1, -0.8]); L.position.set(q.x + 0.6, q.y, q.z - 0.9); L.intensity = t > ht ? 5 * Math.exp(-(t - ht) * 2.5) : 0;
+      C(cam, t / d, [q.x + 2.5, q.y + 0.25, q.z - 3.0], [q.x + 2.2, q.y + 0.2, q.z - 2.7], [q.x, q.y - 0.05, q.z], [q.x, q.y - 0.05, q.z], 50); }; },
+  // 47 — The Shush closed its eyes. And smiled.
+  //   Blocking: the ring of gold passes over the enormous face. The head turns back to us; the ears settle; the eyes close; and, slowly, sixty years late, it smiles.
+  //   Camera: from the platform floor looking straight up at the face, slow push (lens 20).
+  (S, cam) => { const E = NIGHT(S, cam); const A = shush(S, 'awe', KN); const rg = ring57(S, GOLD, 0.03); const nt = notes(S, 10);
+    return (t, d) => { E.update(t); const tr = 82 * (1 - sm(t, 0, d * 0.42)); over(A, t, 42, tr, { sw: 1.25 * (1 - sm(t, 0, d * 0.4)), flap: sm(t, d * 0.4, d * 0.8) * 0.25, twitch: 0 }, { nod: 8, tilt: -8 + sm(t, 0, d * 0.5) * 8 + sm(t, d * 0.55, d * 0.9) * 5 }); face(A, t, [[0, 'awe'], [d * 0.5, 'relieved']]); E.giant(0, 6, 4, 0.09, 0xffe0b0); E.bandLight(0.6); const h = hw(A); rg(0.3 + t / 2.2, [FM[0], 5.6, FM[2]], 60, [0, 1, 0]); nt.update(t, { x: h[0], y: h[1] - 9, z: h[2] + 7 }, 0.8, { up: 14, spread: 12, size: 1.6, speed: 0.3 });
+      C(cam, t / d, [1.6, 9.2, -2.2], [1.2, 9.7, -3.6], [h[0], h[1], h[2] + 2], [h[0], h[1], h[2] + 2], 22); }; },
+  // 48 — Then it clapped. Once. It broke nine windows.
+  //   Blocking: (a) the Shush sits back on its heels, spreads its arms across half the sky — and CLAPS (0.42 s): white flash, a shock ring across the green, hats and pillows flying. (b) the post office: windows popping one after another, glass tinkling down.
+  //   Camera: (a) wide and low from Main Street, pulling back with the blast (lens 20); (b) along the shop fronts (lens 26).
+  (S, cam) => { const E = NIGHT(S, cam); const A = shush(S, 'beam', KN); const B = bonnie(S, 'softsmile', BM, 180), F = figg(S, 'happy', FM, 180, { tri: true }); const rg = ring57(S, 0xffffff, 0.02), fl = tint54(S, 0xffffff), dust = dust44(S, 24, 0xd8e0ff); const bs = [0, 1, 2, 3].map(() => burst44(S, 34, 0xe8f4ff)); const WP = [[21.2, 3.3], [20.1, 7], [24, 7], [27.9, 7]];
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.5]); const cl = 0.42; A.U(t, ps(anticipate(t, cl, 2), hit([[0, { rUp: 40, lUp: 40, rFwd: 40, lFwd: 40, lean: 6 }], [cl - 0.14, { rUp: 78, lUp: 78, rFwd: 62, lFwd: 62, lean: -4 }], [cl, { rUp: -44, lUp: -44, rFwd: 84, lFwd: 84, lean: 8 }], [cl + 0.5, { rUp: -36, lUp: -36, rFwd: 80, lFwd: 80, lean: 4 }]], t), { nod: 16 }), { flap: -0.1 }); E.giant(0, 10, 10, 0.4, 0xffe0b0);
+      const u = (t - cl) / 0.9; rg(u, [0, 24, -22], 90, [0, 0.3, 1]); dust(t, [0, 0.5, -16], cl, 26, 1.1); fl(cam, t >= cl && t < cl + 0.05 ? 0.9 : 0); const bw = t > cl ? Math.exp(-(t - cl) * 4) : 0; B.pose(ps(idle(t), TUBA, { lean: -14 * bw, nod: -10 * bw })); F.pose(ps(idle(t), { lean: -16 * bw, rUp: 40 * bw, lUp: 40 * bw })); F.H(t, bw); face(F, t, [[0, 'happy'], [cl, 'whoa']]); face(B, t, [[0, 'softsmile'], [cl, 'wince']]);
+      const L = d * 0.5; E.shopWin(1); WP.forEach(([x, y], i) => { bs[i](t, [x, y, -13.6], L + 0.08 + i * 0.16, { speed: 6, size: 0.55, life: 0.8, grav: 16 }); }); if (k === 1) { E.winM.emissiveIntensity = 2.4 * (0.25 + 0.75 * (1 - ramp(t, L + 0.08, L + 0.7))); }
+      if (k === 0) { C(cam, p, [3, 2.0, 33], [4, 2.5, 37], [0, 15, -14], [0, 16, -14], 20); shake(cam, t, cl, 2.4, 0.6); } else { C(cam, p, [13.5, 4.2, 2], [14.5, 4.4, 0.6], [24, 5.2, -14], [24.4, 5.2, -14], 26); shake(cam, t, L, 0.6, 0.5); } }; },
+  // 49 — Sixty years late, the whole town clapped too. Out loud.
+  //   Blocking: heads come up from behind benches and bushes. The mayor starts it — one clap — and then all of them, out loud, hands over their heads, a whole town making a noise.
+  //   Camera: from the platform over Main Street, craning down toward them (lens 22).
+  (S, cam) => { const E = W(S, cam, 'night', { boards: false, roof: false }); E.cap.visible = false; E.eyes(0); E.key(0, 6, 9, 3.2, 0, 0xffd8a0, 40); const M = mayor(S, 'ooh', [-2.2, 0, 13], 180, ['BRAVO']); const P = [[-6.6, 13], [2.2, 13], [6.6, 13]].map(([x, z], i) => towns(S, i + 30, 'ooh', [x, 0, z], 180)); const cr = crowd33(S, 36, { seed: 8 });
+    return (t, d) => { E.update(t); const st = 0.55; const clap = (ph, k) => ({ rFwd: 100 + Math.sin(t * 22 + ph) * 16 * k, lFwd: 100 + Math.sin(t * 22 + ph) * 16 * k, rUp: -24 - Math.sin(t * 22 + ph) * 14 * k, lUp: -24 - Math.sin(t * 22 + ph) * 14 * k, bob: Math.abs(Math.sin(t * 8 + ph)) * 0.12 * k, nod: -12 });
+      const km = ramp(t, 0.25, 0.4); M.pose(ps(idle(t), clap(0, km))); M.board.visible = false; face(M, t, [[0, 'ooh'], [0.3, 'cheerful'], [st + 0.3, 'beam']]); P.forEach((a, i) => { const k = ramp(t, st + i * 0.12, st + i * 0.12 + 0.15); a.root.position.y = -1.8 * (1 - sm(t, 0.1 + i * 0.1, 0.45 + i * 0.1)); a.pose(ps(idle(t, 1, i), clap(i + 1, k))); face(a, t, [[0, 'ooh'], [st + i * 0.12, ['beam', 'haha', 'cheerful'][i]]]); });
+      cr.update(t, (i) => { const c = i % 9, r = Math.floor(i / 9); const k = ramp(t, st + 0.2 + (i % 5) * 0.08, st + 0.5 + (i % 5) * 0.08); return { x: (c - 4) * 4.1 + (r % 2) * 2, z: 17.5 + r * 2.8, ry: Math.PI, bob: Math.abs(Math.sin(t * 8 + i)) * 0.3 * k, arms: 60 + k * (70 + Math.sin(t * 22 + i) * 22), y: -1.2 * (1 - sm(t, 0.2 + (i % 7) * 0.07, 0.6 + (i % 7) * 0.07)) }; });
+      C(cam, t / d, [0.8, 6.6, 1.6], [0.5, 5.8, 3.8], [0, 4.0, 14], [0, 3.8, 14], 22); }; },
+  // 50 — We named him wrong. He never wanted quiet.
+  //   Blocking: day. (a) the WELCOME TO PINDROP sign: the mayor flips the little (shhh) plank over (0.35) — (LOUD NOW) — and salutes it. (b) the Shush sitting on the hill behind the wall, chin up, ears wide, listening to the town.
+  //   Camera: (a) medium on the sign (lens 30); (b) low from the green, big sky and clouds (lens 24).
+  (S, cam) => { const E = W(S, cam, 'day', { loud: true, boards: false }); E.cap.visible = false; const M = mayor(S, 'determined', [-29.6, 0, 14.6], -50); M.board.visible = false; const old = label57(['(shhh)'], { w: 4.1, h: 0.9, bg: '#f4ecd8', fg: '#2a2a3a' }); old.position.set(0, 0, -0.12); old.rotation.set(Math.PI, 0, 0); E.shh.add(old); const A = shush(S, 'happy', SIT_AT);
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.5]); const fp = d * 0.2; E.shh.rotation.x = Math.PI * (1 - hn([[fp, 0], [fp + 0.3, 1]], t)); M.pose(ps(idle(t), hit([[0, { rFwd: 110, rUp: 10 }], [fp + 0.1, { rFwd: 96, rUp: 30 }], [fp + 0.45, { rFwd: 150, rUp: -30 }]], t), { nod: -8 })); face(M, t, [[0, 'determined'], [fp + 0.3, 'beam']]);
+      A.U(t, ps(SIT, { rFwd: 44, lFwd: 44, rUp: -16, lUp: -16, nod: 8, tilt: Math.sin(t * 1.4) * 5, bodyTilt: Math.sin(t * 1.4) * 2 }), { sw: 0.4, flap: -0.15, twitch: 2 });
+      if (k === 0) { E.focus(-34, 14); C(cam, p, [-32.6, 3.0, 34], [-33, 3.2, 31.6], [-33.4, 4.4, 12], [-33.4, 4.4, 12], 24); } else { E.focus(0, -10); C(cam, p, [-15, 2.2, 15], [-14, 2.6, 13], [-1, 21, -34], [-1, 23, -34], 22); } }; },
+  // 51 — We unstuffed the bell. The mailman bought boots.
+  //   Blocking: (a) the bell tower: eight pillows burst out of the belfry at once and the bell swings free, ringing gold. (b) the mailman, in boots two sizes too big, stomping down the carpet as loudly as he can, chin up.
+  //   Camera: (a) the same tilt up the tower as line 4 (lens 26); (b) the same sock-height angle as line 3 (lens 26), a bump on every stomp.
+  (S, cam) => { const E = W(S, cam, 'day', { loud: true, boards: false }); E.cap.visible = false; E.pillows.visible = true; const P0 = E.pillows.children.map(c => c.position.clone()); const rg = rings54(S, 5, GOLD); const A = mk(S, { ...MAIL, outfit: [...MAIL.outfit, ['boots', { col: 0x5a3a22 }]] }, 'mail', 'cocky', [15, 0, 12], -90); const dust = dust44(S, 8, 0xe8e0d0); let lastStep = -1;
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.5]); E.pillows.children.forEach((c, i) => { const u = ramp(t, 0.12 + i * 0.03, 0.9 + i * 0.03); const a = i * 2.4; c.position.set(P0[i].x + Math.sin(a) * u * 9, P0[i].y + u * 5 - u * u * 26, P0[i].z + (1.5 + Math.cos(a)) * u * 6); c.rotation.x = u * 5; }); rg(t, [39, 24, -15], [-0.2, -0.3, 1], 1, { len: 30, r0: 1.5, grow: 8, rate: 1.4 });
+      const L = d * 0.5, u = Math.max(0, t - L), x = 15.6 - u * 5.2; place(A, x, 0, 12, -90); const w = walk(u, 0.8, 46); A.pose(ps({ rLeg: w.rLeg, lLeg: w.lLeg, bob: w.bob * 1.6, rFwd: w.rFwd * 1.3, lFwd: w.lFwd * 1.3 }, { rUp: 14, lUp: 14, nod: -12, lean: -6 })); const stp = Math.floor((u * 6.4 + Math.PI / 2) / Math.PI); if (k === 1 && stp !== lastStep) lastStep = stp; const ts = L + (stp * Math.PI - Math.PI / 2) / 6.4; dust(t, [x - 0.5, 0.2, 12], ts, 1.6, 0.4);
+      if (k === 0) { E.focus(36, -10); C(cam, p, [36.4, 2.2, 10], [36.8, 3.4, 8], [38.8, 18, -16], [39, 23.2, -17], 26); } else { E.focus(12, 12); C(cam, p, [6.2, 0.9, 16.2], [5.8, 1.2, 15.4], [11.8, 1.9, 12], [11.2, 2.3, 12], 26); shake(cam, t, ts, 0.25, 0.2); } }; },
+  // 52 — On New Year's, we had real fireworks. He hid behind the mountain.
+  //   Blocking: night. (a) the same seven neighbours as line 5, no signs: arms up, yelling at a sky full of real fireworks. (b) the mountain: two enormous ears and a pair of worried eyes peeking round the peak, ducking at every bang.
+  //   Camera: (a) the line-5 frame, tilted up into the fireworks (lens 21); (b) the long-lens mountain frame (lens 40).
+  (S, cam) => { const E = W(S, cam, 'night', { loud: true, boards: false }); E.cap.visible = false; E.eyes(0); E.key(0, 6, 22, 3.2, 0, 0xffe2c0, 50); const P = [[-4.5, 13], [0, 13], [4.5, 13], [-6.75, 9.8], [-2.25, 9.8], [2.25, 9.8], [6.75, 9.8]].map(([x, z], i) => towns(S, i + 10, 'haha', [x, 0, z], 0)); const fw = fireworks57(S, 6); const A = shush(S, 'worried', [46, 64, -258]);
+    const FW = [[0.1, -24, 70, -90, 0xff5a7a, 30], [0.45, 20, 86, -110, 0x7ad8ff, 34], [0.8, -4, 100, -130, 0xffd84a, 38], [1.5, -70, 120, -160, 0xff8ad0, 40], [1.95, 60, 110, -150, 0x8aff9a, 40], [2.4, -50, 140, -170, 0xffd84a, 44]];
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.5]); fw(t, FW); P.forEach((a, i) => { a.pose(ps(idle(t, 1, i), { rFwd: 150 + Math.sin(t * 9 + i) * 14, lFwd: 150 - Math.sin(t * 9 + i) * 14, rUp: 10, lUp: 10, nod: -22, bob: Math.abs(Math.sin(t * 9 + i * 1.3)) * 0.5 })); face(a, t, [[0, ['haha', 'beam', 'gleeful', 'cheerful'][i % 4]]]); });
+      const fl = (t0) => { const u = (t - t0) / 0.5; return u > 0 && u < 1 ? Math.sin(u * Math.PI) : 0; }; const dk = Math.max(fl(1.5), fl(1.95), fl(2.4)); A.root.position.y = 64 - dk * 9; A.U(t, { nod: 14, turn: -16, tilt: 6, rUp: 0, lUp: 0, bodyTilt: 10 }, { flap: 0.2 + dk * 0.6, twitch: 0 }); face(A, t, [[0, 'worried'], [1.5, 'wince'], [1.75, 'worried'], [1.95, 'wince'], [2.2, 'nervous']]); E.giant(-60, 150, -170, 0.9);
+      if (k === 0) C(cam, p, [0.6, 3.0, 28.5], [0.2, 3.4, 26.5], [0, 8, 11], [0, 10, 11], 21); else C(cam, p, [-14, 5, 12], [-13, 6, 6], [36, 100, -240], [37, 103, -240], 50); }; },
+  // 53 — There's a concert every Friday now. He is the front row.
+  //   Blocking: golden hour, bunting, the roof back on. (a) the new band playing on the bandstand, their backs to us — because their audience is sitting on the hill behind the wall, sixty feet tall, feet up, swaying. (b) from his side: Bonnie, Mr. Figg, the mayor on drum and the mailman on cornet, playing their hearts out.
+  //   Camera: (a) low and wide from the south-west, band right, Shush and the sunset clouds filling the rest (lens 22); (b) from the wall looking back at the band (lens 24).
+  (S, cam) => { const E = W(S, cam, 'golden', { loud: true, boards: false }); E.cap.visible = false; const A = shush(S, 'happy', SIT_AT); const N = newBand(S); E.lampGs[0].visible = false; E.key(1, 6.5, -9.5, 2.4, 0, 0xffe8d0, 30); const cr = crowd33(S, 26, { seed: 6 }); const n1 = notes(S, 14), n2 = notes(S, 10);
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.5]); A.U(t, ps(SIT, { rFwd: 44, lFwd: 44, rUp: -16, lUp: -16, nod: 12, bodyTilt: Math.sin(t * 3.5) * 5, tilt: Math.sin(t * 3.5 + 0.5) * 6 }), { sw: 0.4, flap: -0.1, twitch: 2 }); face(A, t, [[0, 'happy'], [d * 0.6, 'beam']]); N.U(t, 1);
+      cr.update(t, (i) => { const c = i % 9, r = Math.floor(i / 9); return { x: 3 + c * 3.2 + (r % 2) * 1.5, z: 14 + r * 3, ry: Math.PI, bob: Math.abs(Math.sin(t * 7 + i)) * 0.4, arms: 100 + Math.sin(t * 7 + i) * 40 }; }); n1.update(t, { x: 0, y: 8, z: -4 }, 1, { up: 12, spread: 10, size: 1.3, speed: 0.45 }); n2.update(t + 0.5, { x: 0, y: 6, z: -8 }, 1, { up: 14, spread: 8, size: 1.1, speed: 0.4 });
+      if (k === 0) C(cam, p, [-19, 2.2, 27], [-17.5, 2.6, 24.5], [-2, 16, -26], [-2, 18, -26], 22); else C(cam, p, [3.4, 3.6, -13], [2.8, 3.9, -11.6], [0, 5.6, -2], [0, 5.8, -2], 22); }; },
+  // 54 — We taught him jazz hands. Cheaper than windows.
+  //   Blocking: (a) the Shush, delighted, both enormous hands up beside his face, fingers… well, whole hands wiggling. (b) the band answers with jazz hands of their own, and the crowd behind them.
+  //   Camera: (a) low hero angle from the wall, up at him (lens 24); (b) from the wall on the band (lens 22).
+  (S, cam) => { const E = W(S, cam, 'golden', { loud: true, boards: false }); E.cap.visible = false; const A = shush(S, 'cheese', SIT_AT); const N = newBand(S); E.key(1, 6.5, -9.5, 2.4, 0, 0xffe8d0, 30); const cr = crowd33(S, 26, { seed: 6 });
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.52]); const wg = Math.sin(t * 24); A.U(t, ps(SIT, hit([[0, { rFwd: 44, lFwd: 44 }], [0.3, { rFwd: 30, lFwd: 30, rUp: 118, lUp: 118 }]], t), { rUp: wg * 7, lUp: -wg * 7, nod: 14, tilt: Math.sin(t * 5) * 4 }), { flap: -0.2 }); N.U(t, 0, k === 1 ? 1 : 0); N.all.forEach((a, i) => face(a, t, [[0, 'cheerful'], [d * 0.52, ['beam', 'cheese', 'haha', 'beam'][i]]]));
+      cr.update(t, (i) => { const c = i % 9, r = Math.floor(i / 9); return { x: (c - 4) * 4.3 + (r % 2) * 2 + (c > 4 ? 5 : -5), z: 14 + r * 3, ry: Math.PI, bob: 0.1, arms: 150 + Math.sin(t * 24 + i) * 12, spread: 30 }; });
+      if (k === 0) { const h = hw(A); C(cam, p, [7, 2.4, -6], [6, 2.8, -7.5], [h[0], h[1] - 6, h[2]], [h[0], h[1] - 5, h[2]], 18); } else C(cam, p, [3.4, 3.6, -13], [2.8, 3.9, -11.8], [0, 5.6, -2], [0, 5.8, -2], 22); }; },
+  // 55 — Just one problem.
+  //   Blocking: Bonnie stops playing and looks up at him, flat as a board.
+  //   Camera: close on her from the wall side (lens 36).
+  (S, cam) => { const E = W(S, cam, 'golden', { loud: true, boards: false }); E.cap.visible = false; const B = bonnie(S, 'flat', BM, 180); E.key(-2, 6.5, -9, 1.2);
+    return (t, d) => { E.update(t); B.pose(ps(idle(t), TUBA, hit([[0, { nod: 0 }], [0.3, { nod: -16 }]], t), { turn: Math.sin(t * 7) * 3 * ramp(t, 0.4, 0.6) })); face(B, t, [[0, 'flat'], [d * 0.6, 'unimpressed']]); C(cam, t / d, [-1.9, 5.9, -10], [-1.6, 5.9, -9.3], [0, 6.25, -4.4], [0, 6.25, -4.4], 36); }; },
+  // 56 — Last Friday, he brought an instrument.
+  //   Blocking: the Shush, shy, reaches one arm away behind the bakery… and lifts something enormous into the sunset: a wooden tank on four legs.
+  //   Camera: wide from the south-east corner of the green, post office as a frame, craning up as it rises (lens 22).
+  (S, cam) => { const E = W(S, cam, 'golden', { loud: true, boards: false }); E.cap.visible = false; E.trees[1].visible = false; const A = shush(S, 'blush', SIT_AT); const tw = E.tower; const home = tw.position.clone();
+    return (t, d) => { E.update(t); const gr = d * 0.38, u = sm(t, gr, d * 0.92); A.U(t, ps(SIT, { lFwd: 44, lUp: -16, nod: 12 }, hit([[0, { rFwd: 44, rUp: -16 }], [gr, { rFwd: 16, rUp: 58, bodyTilt: -12, turn: -30 }], [d * 0.92, { rFwd: 82, rUp: 12, bodyTilt: 0, turn: 0 }]], t)), { flap: 0.2 - u * 0.4 }); face(A, t, [[0, 'blush'], [d * 0.7, 'eager']]);
+      const h = pinky(A, 'R'); tw.position.set(lerp(home.x, h.x, u), lerp(home.y, h.y - 9, u), lerp(home.z, h.z + 1, u)); tw.rotation.z = Math.sin(t * 3) * 0.05 * u;
+      SE(cam, t / d, [-10, 14, -38], [-8, 20, -38], 22); }; },
+  // 57 — It was our water tower.
+  //   Blocking: the tank, PINDROP painted on it, a little water slopping over the top, held up proudly in two indigo fists.
+  //   Camera: low from the wall, tilting up past the lettering to his face (lens 28).
+  (S, cam) => { const E = W(S, cam, 'golden', { loud: true, boards: false, towerOn: false }); E.cap.visible = false; const A = shush(S, 'eager', SIT_AT); const tw = waterTower57(); S.add(tw); const sp = burst44(S, 30, 0xbfe8ff);
+    return (t, d) => { E.update(t); A.U(t, ps(SIT, { rFwd: 86, lFwd: 86, rUp: -16, lUp: -16, nod: 16 }), { flap: -0.2 }); towerIn(tw, A, true, -14); tw.rotation.z = Math.sin(t * 6) * 0.04; const p0 = tw.position; sp(t, [p0.x, p0.y + 25, p0.z], 0.15, { speed: 6, size: 0.9, life: 0.8, grav: 14, up: 6 });
+      C(cam, t / d, [14, 3, -3], [13, 3.4, -5], [p0.x, p0.y + 17, p0.z], [p0.x, p0.y + 21, p0.z], 26); }; },
+  // 58 — He wants to join the band.
+  //   Blocking: he hugs the tower to his chest and looks down at the bandstand with the biggest, wettest eyes a mountain ever had; both ears droop, hopefully.
+  //   Camera: slow push up at his face from the bandstand, the tower under his chin (lens 28).
+  (S, cam) => { const E = W(S, cam, 'golden', { loud: true, boards: false, towerOn: false }); E.cap.visible = false; const A = shush(S, 'puppyeyes', SIT_AT); const tw = waterTower57(); S.add(tw);
+    return (t, d) => { E.update(t); A.U(t, ps(SIT, { rFwd: 78, lFwd: 78, rUp: -22, lUp: -22, nod: 20, lean: 6, tilt: 7 }), { flap: 0.5, twitch: 0 }); towerIn(tw, A, true, -23); tw.rotation.x = 0.1; const h = hw(A);
+      C(cam, t / d, [-14, 12, 4], [-12.5, 13, 0], [h[0], h[1] - 2.5, h[2] + 3], [h[0], h[1] - 1.5, h[2] + 3], 28); }; },
+  // 59 — He has no rhythm. None.
+  //   Blocking: (a) he sets the tower between his knees and plays it like a bongo — on no beat known to music; water jumps out of it at every hit; the green shakes. (b) his face: eyes shut, beaming, head nodding to a rhythm only he can hear.
+  //   Camera: (a) the south-east wide, shaking on every hit (lens 22); (b) close on his blissful face — the last frame (lens 30).
+  (S, cam) => { const E = W(S, cam, 'golden', { loud: true, boards: false, towerOn: false }); E.cap.visible = false; E.trees[1].visible = false; const A = shush(S, 'beam', SIT_AT); const tw = waterTower57(); S.add(tw); tw.position.set(0, 0.5, -19); const N = newBand(S); const HT = [0.12, 0.31, 0.44, 0.83, 1.02, 1.17, 1.5]; const sp = HT.map(() => burst44(S, 22, 0xbfe8ff));
+    return (t, d) => { E.update(t); const [k, p] = seg(t, d, [0.5]); let hv = 0; HT.forEach((h, i) => { const u = (t - h) / 0.14; if (u > -0.6 && u < 1) hv = Math.max(hv, u < 0 ? 1 + u / 0.6 : 1 - u); sp[i](t, [0, 27.5, -19], h, { speed: 7, size: 1.0, life: 0.6, grav: 16, up: 8 }); shake(cam, t, h, k ? 0.25 : 0.9, 0.2); }); const alt = HT.filter(h => h <= t).length % 2;
+      A.U(t, ps(SIT, { rFwd: 70 - (alt ? hv * 26 : 0), lFwd: 70 - (alt ? 0 : hv * 26), rUp: -24, lUp: -24, lean: 14, nod: 8 + Math.sin(t * 9.7) * 6, tilt: Math.sin(t * 6.1) * 7 }), { flap: -0.2 + hv * 0.2 }); tw.position.y = 0.5 - hv * 0.5; N.U(t, 0); N.all.forEach((a, i) => { a.setFace(['wince', 'wince', 'appalled', 'frazzled'][i]); a.pose(ps(idle(t), i === 0 ? TUBA : {}, { nod: 10, lean: -6, tilt: Math.sin(t * 20 + i) })); }); N.F.H(t, 0);
+      if (k === 0) SE(cam, p, [-6, 17, -34], [-6, 18, -34], 22); else { const h = hw(A); C(cam, p, [h[0] + 14, h[1] - 3, h[2] + 34], [h[0] + 13, h[1] - 2.6, h[2] + 31], [h[0], h[1] + 0.5, h[2]], [h[0], h[1] + 0.5, h[2]], 30); } }; },
+];
