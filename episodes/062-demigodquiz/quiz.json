@@ -1,0 +1,16 @@
+{"title": ["WHAT DEMIGOD", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "THROW YOUR OLIVES", "card": 10, "path": [15, 21], "unlock": 21, "name": "STONEGAZE", "power": "STONE POWERS UNLOCKED", "name_word": "Stonegaze", "power_word": "Stone"},
+  {"text": "COVER NIKO'S EYES", "card": 11, "path": [22, 28], "unlock": 28, "name": "DAYBREAK", "power": "LIGHT POWERS UNLOCKED", "name_word": "Daybreak", "power_word": "Light"},
+  {"text": "GRAB THE GOLDEN HARP", "card": 12, "path": [29, 35], "unlock": 35, "name": "MAESTRO", "power": "MUSIC POWERS UNLOCKED", "name_word": "Maestro", "power_word": "Music"},
+  {"text": "HIDE IN A GIANT JAR", "card": 13, "path": [36, 42], "unlock": 42, "name": "JACKPOT", "power": "LUCK POWERS UNLOCKED", "name_word": "Jackpot", "power_word": "Luck"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"Gorgon": "villain", "Snakes": "villain", "snakes": "villain", "demigod": "hero", "hero": "hero", "Niko": "hero", "Niko's": "hero", "Stonegaze": "hero", "Daybreak": "hero", "Maestro": "hero", "Jackpot": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "7": {"stone": "villain"}, "17": {"stone": "villain"}, "18": {"stare": "A"}, "19": {"glow": "A"}, "20": {"statue": "A"}, "21": {"Stone": "A", "powers": "A", "unlocked": "A"},
+  "24": {"stone": "villain"}, "25": {"glowing": "B"}, "26": {"light": "B", "sunrise": "B"}, "28": {"Light": "B", "powers": "B", "unlocked": "B"},
+  "29": {"C": "C", "harp": "C"}, "31": {"dance": "C"}, "32": {"dance": "C"}, "33": {"faster": "C", "dances": "C"}, "35": {"Music": "C", "powers": "C", "unlocked": "C"},
+  "37": {"roll": "D"}, "38": {"faster": "D"}, "40": {"gold": "D", "crown": "D"}, "41": {"cheers": "D"}, "42": {"Luck": "D", "powers": "D", "unlocked": "D"}}}

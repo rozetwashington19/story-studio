@@ -1,0 +1,44 @@
+{tense} What kind of demigod would you be? [pause]
+Your choice decides the power you unlock.
+You live in the marble city of Thessa.
+You're no hero. You just sell olives.
+Then the sea starts to bubble,
+{tense} and a giant Gorgon walks out of the waves.
+Snakes for hair. One look turns you to stone.
+And little Niko is flying his kite, right in her way. [pause]
+{excited} So, what do you do?
+Option A: throw your olives at her.
+Option B: run and cover Niko's eyes.
+Option C: grab the golden harp.
+Option D: hide in a giant jar. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you throw your olives.
+They bounce off her nose. She looks right at you.
+{tense} Your feet turn to stone. Then your knees.
+You get so mad, you stare right back.
+Your eyes start to glow, and she stops moving.
+The Gorgon is a statue now. Seagulls love it.
+{excited} You are Stonegaze. Stone powers, unlocked! [pause]
+{tense} If you picked B, you run and cover Niko's eyes.
+Her shadow falls over you. You shut your eyes, too.
+You wait to turn to stone. Nothing happens.
+You peek. Your hands are glowing.
+Then light bursts out of you, like a sunrise.
+The Gorgon can't see. She trips, right back into the sea.
+{excited} You are Daybreak. Light powers, unlocked! [pause]
+If you picked C, you grab the golden harp.
+You can't play. It sounds like a sick goat.
+{excited} But her snakes start to dance.
+Then her feet start to dance. She can't stop.
+You play faster. She dances right off the pier.
+Now she wants lessons, every Tuesday.
+{excited} You are Maestro. Music powers, unlocked! [pause]
+If you picked D, you dive into a giant jar.
+The jar tips over, and starts to roll.
+{tense} Down the steps, through the market, faster and faster.
+It bowls the Gorgon right into the sea.
+You crawl out, dizzy. A gold crown lands on your head.
+Everyone cheers. You still don't know what happened.
+{excited} You are Jackpot. Luck powers, unlocked! [pause]
+So, which demigod did you get?
+Comment your letter! [pause]
