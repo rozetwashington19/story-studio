@@ -1,0 +1,44 @@
+{tense} What kind of Christmas elf would you be? [pause]
+Your choice decides the power you unlock.
+You work at the North Pole.
+You're no hero. You just sweep glitter.
+Then, on Christmas Eve, the mountain starts to shake,
+{tense} and a giant yeti stomps out of the storm.
+One stomp, and Christmas is over.
+And Santa is fast asleep in the sleigh. [pause]
+{excited} So, what do you do?
+Option A: throw a snowball at him.
+Option B: stand in front of the sleigh.
+Option C: grab Santa's magic sack.
+Option D: hide in a gift box. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you throw a snowball.
+It hits his nose. He throws one back, as big as a house.
+{tense} You scream, and throw up your hands.
+The snowball turns pink. It's cotton candy.
+He takes one bite. Then he eats the whole thing.
+Now he's too full to stomp on anything.
+{excited} You are Sugarplum. Candy powers, unlocked! [pause]
+{tense} If you picked B, you stand in front of the sleigh.
+He lifts one giant foot, right over your head.
+You shut your eyes and push back.
+The foot stops. Then the whole yeti lifts off.
+He floats up like a balloon, legs kicking.
+So does the sleigh. Santa is still snoring.
+{excited} You are Liftoff. Gravity powers, unlocked! [pause]
+If you picked C, you grab Santa's magic sack.
+You reach in for something to throw. A rubber duck.
+{excited} Then a tuba. Then a pineapple.
+You wish for something bigger. Out comes a giant teddy bear.
+The yeti stops. He hugs it, and won't let go.
+He carries it all the way home.
+{excited} You are Wishmaker. Wish powers, unlocked! [pause]
+If you picked D, you dive into a gift box.
+The wrapping machine grabs it. Paper, ribbon, bow.
+{tense} It drops you right at the yeti's feet.
+He picks you up, and rips off the lid.
+You scream, and ribbons shoot out of your hands.
+Now he's wrapped head to toe, with a bow on top.
+{excited} You are Wrapstar. Ribbon powers, unlocked! [pause]
+So, which elf did you get?
+Comment your letter! [pause]

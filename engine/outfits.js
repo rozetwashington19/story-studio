@@ -2,7 +2,7 @@
 // Give any avatar a themed look straight from its preset:   makeAvatar({ ...preset, outfit: ['cap', ['backpack', { col: 0x2a6ae8 }], 'boots'] })
 // or later: outfit(A, [...]). Items are a name or [name, opts]; most take { col }. Everything is tagged for the collision checker.
 //  head: cap {col, back} · beanie · helmet {col, visor} (bike/hard) · spacehelmet (glass dome) · hardhat · headband · headlamp {light} ·
-//        crown · circlet {col, gem} · chefhat · knighthelm {col, plume} (open-face) · wizardhat · cowboyhat · piratehat · bandana · goggles (on the forehead) · glasses · sunglasses · bow · headphones · earmuffs {col} · antennae · hood
+//        crown · circlet {col, gem} · chefhat · knighthelm {col, plume} (open-face) · wizardhat · elfhat {col, trim, bell, ears, skin} (hides hair; pointy ears) · santahat · cowboyhat · piratehat · bandana · goggles (on the forehead) · glasses · sunglasses · bow · headphones · earmuffs {col} · antennae · hood
 //  body: backpack · cape · scarf · vest · apron · belt · badge {col} · armor · overalls · labcoat · tie · bowtie · sash · satchel · lifevest · jetpack
 //  limbs: gloves · boots · wristband · kneepads · skates {col, wheel} (roller skates)
 //  whole body: bandages {col, torso, arms, legs, head, loose} (mummy wraps; the face band stays free) · nemes {col, gold} (pharaoh's striped headcloth)
@@ -62,6 +62,12 @@ const ITEMS = {
     add(A.headMesh, new THREE.CylinderGeometry(0.05, 0.05, 0.3, 6), m, [0, 1.0, 0.1]); },
   circlet: (A, { col = 0xd8dce4, gem = 0x3ad0a0 }) => { add(A.headMesh, new THREE.TorusGeometry(0.63, 0.045, 8, 30), M(col, { metalness: 0.9, roughness: 0.25 }), [0, 0.42, 0], [Math.PI / 2 + 0.12, 0, 0]);
     add(A.headMesh, new THREE.OctahedronGeometry(0.1), M(gem, { roughness: 0.1, emissive: gem, emissiveIntensity: 0.3 }), [0, 0.5, 0.63]); },
+  // elf hat (floppy cone + trim + gold bell) with pointy ears; santahat = the same shape in red with white fur (2026-12-21, episode 064)
+  elfhat: (A, { col = 0x2fa35a, trim = 0xfaf6ec, bell = 0xf2c030, ears = true, skin }) => { const h = A.headMesh; add(h, new THREE.CylinderGeometry(0.7, 0.7, 0.26, 24), M(trim, { roughness: 1 }), [0, 0.5, 0]); const c = add(h, new THREE.ConeGeometry(0.62, 1.25, 20), M(col, { roughness: 0.9 }), [0, 1.2, -0.08]); c.rotation.x = -0.18;
+    const c2 = add(h, new THREE.ConeGeometry(0.26, 0.8, 12), M(col, { roughness: 0.9 }), [0, 1.86, -0.46]); c2.rotation.x = -1.25; add(h, new THREE.SphereGeometry(0.16, 10, 8), M(bell, { metalness: 0.8, roughness: 0.3 }), [0, 1.74, -0.9]);
+    if (ears) { const sk = A.skinMat || M(skin ?? 0xe8b88a); for (const sx of [-1, 1]) { const e = add(h, new THREE.ConeGeometry(0.15, 0.56, 8), sk, [sx * 0.72, 0.02, -0.02]); e.rotation.z = -sx * 1.05; e.scale.z = 0.5; } } },
+  santahat: (A, { col = 0xc8202c }) => { const h = A.headMesh; add(h, new THREE.TorusGeometry(0.66, 0.2, 10, 24), M(0xfaf8f2, { roughness: 1 }), [0, 0.5, 0], [Math.PI / 2, 0, 0]); const c = add(h, new THREE.ConeGeometry(0.62, 1.2, 20), M(col, { roughness: 0.9 }), [0, 1.16, -0.06]); c.rotation.x = -0.2;
+    const c2 = add(h, new THREE.ConeGeometry(0.28, 0.9, 12), M(col, { roughness: 0.9 }), [0.3, 1.74, -0.4]); c2.rotation.set(-1.0, 0, -0.9); add(h, new THREE.SphereGeometry(0.22, 10, 8), M(0xfaf8f2, { roughness: 1 }), [0.72, 1.56, -0.78]); },
   wizardhat: (A, { col = 0x4a2a9a }) => { add(A.headMesh, new THREE.CylinderGeometry(1.05, 1.05, 0.06, 28), M(col), [0, 0.62, 0]); const c = add(A.headMesh, new THREE.ConeGeometry(0.66, 1.9, 24), M(col), [0, 1.55, -0.1]); c.rotation.x = -0.15;
     for (let i = 0; i < 4; i++) add(A.headMesh, new THREE.OctahedronGeometry(0.09), new THREE.MeshBasicMaterial({ color: 0xffe070 }), [Math.sin(i * 1.7) * 0.4, 1.0 + i * 0.3, 0.45 - i * 0.12]); },
   cowboyhat: (A, { col = 0x8a5a2a }) => { add(A.headMesh, new THREE.CylinderGeometry(1.15, 1.15, 0.06, 28), M(col), [0, 0.64, 0]).scale.z = 0.85; add(A.headMesh, new THREE.CylinderGeometry(0.55, 0.65, 0.6, 24), M(col), [0, 0.95, 0]);
@@ -133,7 +139,7 @@ function accItem(n) { return (A, { col } = {}) => { const M_ = ACC_MODELS[n], k 
   const mat = accMats[k] || (accMats[k] = new THREE.MeshStandardMaterial({ map: M_.map, color: M_.tint ? (col ?? 0xffffff) : 0xffffff, roughness: 0.4, metalness: 0.1, side: THREE.DoubleSide }));
   const parent = M_.attach === 'body' ? A.body : A.headMesh; const m = new THREE.Mesh(M_.geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m);
   if (M_.olGeo) m.add(new THREE.Mesh(M_.olGeo, OUTLINE_MAT)); if (M_.fxGeo) m.add(new THREE.Mesh(M_.fxGeo, M_.fxMat)); }; }
-const HIDES_HAIR = ['beanie', 'helmet', 'hardhat', 'bandana', 'hood', 'knighthelm', 'bandages', 'nemes'];   // these sit tight on the head: hair would poke through ({ hair: true } keeps it)
+const HIDES_HAIR = ['beanie', 'helmet', 'hardhat', 'bandana', 'hood', 'knighthelm', 'bandages', 'nemes', 'elfhat', 'santahat'];   // these sit tight on the head: hair would poke through ({ hair: true } keeps it)
 export function outfit(A, items = []) {
   for (const it of items) { const [n, o] = Array.isArray(it) ? it : [it, {}]; const f = ITEMS[n] || (ACC_MODELS[n] && accItem(n)); if (!f) { console.warn('unknown outfit item', n); continue; }
     if (HIDES_HAIR.includes(n) && A.hairMesh && !(o && o.hair)) A.hairMesh.visible = false;

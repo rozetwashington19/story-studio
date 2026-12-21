@@ -1,0 +1,16 @@
+{"title": ["WHAT ELF", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "THROW A SNOWBALL", "card": 10, "path": [15, 21], "unlock": 21, "name": "SUGARPLUM", "power": "CANDY POWERS UNLOCKED", "name_word": "Sugarplum", "power_word": "Candy"},
+  {"text": "GUARD THE SLEIGH", "card": 11, "path": [22, 28], "unlock": 28, "name": "LIFTOFF", "power": "GRAVITY POWERS UNLOCKED", "name_word": "Liftoff", "power_word": "Gravity"},
+  {"text": "GRAB SANTA'S SACK", "card": 12, "path": [29, 35], "unlock": 35, "name": "WISHMAKER", "power": "WISH POWERS UNLOCKED", "name_word": "Wishmaker", "power_word": "Wish"},
+  {"text": "HIDE IN A GIFT BOX", "card": 13, "path": [36, 42], "unlock": 42, "name": "WRAPSTAR", "power": "RIBBON POWERS UNLOCKED", "name_word": "Wrapstar", "power_word": "Ribbon"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"yeti": "villain", "yeti's": "villain", "Christmas": "hero", "elf": "hero", "hero": "hero", "Santa": "hero", "Santa's": "hero", "Sugarplum": "hero", "Liftoff": "hero", "Wishmaker": "hero", "Wrapstar": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "7": {"stomp": "villain"}, "16": {"house": "villain"}, "18": {"pink": "A", "cotton": "A", "candy": "A"}, "19": {"eats": "A"}, "20": {"full": "A"}, "21": {"Candy": "A", "powers": "A", "unlocked": "A"},
+  "23": {"foot": "villain"}, "25": {"stops": "B", "lifts": "B"}, "26": {"floats": "B", "balloon": "B"}, "27": {"snoring": "B"}, "28": {"Gravity": "B", "powers": "B", "unlocked": "B"},
+  "30": {"duck": "C"}, "31": {"tuba": "C", "pineapple": "C"}, "32": {"wish": "C", "teddy": "C", "bear": "C"}, "33": {"hugs": "C"}, "35": {"Wish": "C", "powers": "C", "unlocked": "C"},
+  "37": {"Paper": "D", "ribbon": "D", "bow": "D"}, "40": {"ribbons": "D"}, "41": {"wrapped": "D", "bow": "D"}, "42": {"Ribbon": "D", "powers": "D", "unlocked": "D"}}}
