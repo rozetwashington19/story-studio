@@ -216,7 +216,37 @@ def yelp(d=0.32):           # the same animal, surprised
     return (sweep(1100, 520, d, 0.5) + 0.5 * sweep(2200, 1040, d, 0.5)) * env(int(d * SR), 0.01, 0.12)
 def whimper(d=0.9):         # ... and running away
     return cat(yelp(0.22) * 0.8, yelp(0.2) * 0.65, yelp(0.26) * 0.5, gap=0.08)
-SOUNDS = {'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+# Episode 063 (the pigeon king): pigeons, gulls, geese
+def coo(d=0.55, f0=330):      # one pigeon coo: a soft, throaty, rolling "prrr-oo" that dips in pitch
+    n = int(d * SR); tt = t_(d); f = f0 * (1 - 0.16 * tt / d) + 14 * np.sin(2 * np.pi * 5 * tt); x = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.3 * np.sin(4 * np.pi * np.cumsum(f) / SR)
+    return lp(x * (0.55 + 0.45 * np.sin(2 * np.pi * 23 * tt)), 1200) * np.sin(np.linspace(0, np.pi, n)) ** 0.8 * 0.7
+def coos(d=2.4, n=14):        # a square full of pigeons cooing (bed, -5..-9)
+    out = np.zeros(int(d * SR))
+    for _ in range(n):
+        q = coo(RNG.uniform(0.35, 0.6), RNG.uniform(270, 400)) * RNG.uniform(0.35, 0.9); i = RNG.integers(0, len(out) - len(q)); out[i:i + len(q)] += q
+    return out * np.minimum(1, np.minimum(t_(d) / 0.15, (d - t_(d)) / 0.3))
+def gull(n=3):                # a seagull's cry: nasal "kyow" notes falling in pitch, each a little shorter
+    def one(d, f0): m = int(d * SR); f = np.linspace(f0 * 1.25, f0 * 0.8, m); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1; return (bp(saw, 1400, 2600) + 0.5 * bp(saw, 2800, 4200)) * env(m, 0.02, d * 0.5, 2.5)
+    return cat(*[one(0.26 - 0.03 * i, RNG.uniform(1050, 1250)) * (1 - 0.15 * i) for i in range(n)], gap=0.07)
+def gulls(d=2.6, n=9):        # a pier full of gulls (bed, -6..-10)
+    out = np.zeros(int(d * SR))
+    for _ in range(n):
+        q = gull(int(RNG.integers(1, 4))) * RNG.uniform(0.25, 0.7); q = q[:len(out) - 1]; i = RNG.integers(0, len(out) - len(q)); out[i:i + len(q)] += q
+    return out * np.minimum(1, np.minimum(t_(d) / 0.2, (d - t_(d)) / 0.4))
+def goose(d=0.34, f0=300):    # one goose honk: a rude two-part nasal "ha-RONK"
+    def one(dd, f): m = int(dd * SR); ff = np.linspace(f, f * 1.18, m); saw = 2 * ((np.cumsum(ff) / SR) % 1) - 1; return (bp(saw, 700, 1300) + 0.8 * bp(saw, 1700, 2600) + 0.1 * bp(noise(dd), 1200, 3000)) * env(m, 0.01, dd * 0.45, 2.5)
+    return cat(one(d * 0.4, f0 * 0.8) * 0.7, one(d, f0), gap=0.02)
+def geese(d=2.6, n=12):       # a V of geese arriving (bed, -4..-8)
+    out = np.zeros(int(d * SR))
+    for _ in range(n):
+        q = goose(RNG.uniform(0.26, 0.4), RNG.uniform(260, 350)) * RNG.uniform(0.3, 0.85); i = RNG.integers(0, len(out) - len(q)); out[i:i + len(q)] += q
+    return out * np.minimum(1, np.minimum(t_(d) / 0.2, (d - t_(d)) / 0.4))
+def flaps(d=1.4):             # a whole flock taking off: dense overlapping wing beats
+    out = np.zeros(int(d * SR))
+    for _ in range(9):
+        q = flap() * RNG.uniform(0.4, 0.9); q = q[:len(out) - 1]; i = RNG.integers(0, len(out) - len(q)); out[i:i + len(q)] += q
+    return out * np.minimum(1, np.minimum(t_(d) / 0.08, (d - t_(d)) / 0.4))
+SOUNDS = {'coo': coo, 'coos': coos, 'gull': gull, 'gulls': gulls, 'goose': goose, 'geese': geese, 'flaps': flaps, 'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,
