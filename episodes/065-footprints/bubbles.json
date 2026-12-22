@@ -1,0 +1,42 @@
+{
+ "12": [
+  "Ghosts are silver.",
+  0.5,
+  0.08
+ ],
+ "35": [
+  "Hi. I'm Finn. I'm new here.",
+  0.5,
+  0.07
+ ],
+ "36": [
+  "Hi. I'm Finn. Do you want to…",
+  0.5,
+  0.07
+ ],
+ "48": [
+  "Hi. I'm Etta. Do you want to go somewhere?",
+  0.5,
+  0.06
+ ],
+ "49": [
+  "Where?",
+  0.5,
+  0.08
+ ],
+ "50": [
+  "I don't know. Everywhere.",
+  0.5,
+  0.07
+ ],
+ "55": [
+  "Who's your friend?",
+  0.5,
+  0.08
+ ],
+ "56": [
+  "She's friends with a ghost.",
+  0.5,
+  0.07
+ ]
+}
