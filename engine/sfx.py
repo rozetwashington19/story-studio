@@ -246,7 +246,26 @@ def flaps(d=1.4):             # a whole flock taking off: dense overlapping wing
     for _ in range(9):
         q = flap() * RNG.uniform(0.4, 0.9); q = q[:len(out) - 1]; i = RNG.integers(0, len(out) - len(q)); out[i:i + len(q)] += q
     return out * np.minimum(1, np.minimum(t_(d) / 0.08, (d - t_(d)) / 0.4))
-SOUNDS = {'coo': coo, 'coos': coos, 'gull': gull, 'gulls': gulls, 'goose': goose, 'geese': geese, 'flaps': flaps, 'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+def hic(f0=520):             # a hiccup: a sharp voiced "hic" that jumps up in pitch and is cut off (episode 067)
+    d = 0.16; n = int(d * SR); f = np.concatenate([np.linspace(f0 * 0.7, f0 * 1.55, n // 3), np.linspace(f0 * 1.55, f0 * 1.75, n - n // 3)]); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    x = (bp(saw, 600, 1300) + 0.7 * bp(saw, 1700, 3000) + 0.25 * bp(noise(d), 1500, 5000)) * env(n, 0.004, 0.07, 3.0); x[int(n * 0.8):] *= np.linspace(1, 0, n - int(n * 0.8)) ** 2
+    return np.concatenate([0.35 * bp(noise(0.05), 800, 3000) * np.linspace(0, 1, int(0.05 * SR)), x]) * 1.2
+def hicpop(): return np.concatenate([hic(), np.zeros(int(0.03 * SR)), pop() * 1.1, 0.5 * sparkle()[:int(0.35 * SR)]])   # hiccup + the teleport pop + a little fizz of bubbles
+def bighic(): return np.concatenate([hic(210), np.zeros(int(0.03 * SR)), pop() * 1.1, 0.5 * sparkle()[:int(0.35 * SR)]])   # the lion's
+def fizz(d=1.1):             # a soda can opening: tsk + a long fading fizz
+    n = int(d * SR); x = bp(noise(d), 3500, 11000) * np.exp(-3.2 * t_(d) / d) * (0.7 + 0.3 * RNG.random(n)); x[:int(0.03 * SR)] += 1.5 * bp(noise(0.03), 1500, 6000) * np.linspace(1, 0, int(0.03 * SR)); return x * 0.9
+def glug(n=3):               # drinking fast
+    return cat(*[sweep(260 + 40 * i, 150, 0.11, 0.6) * env(int(0.11 * SR), 0.004, 0.06) for i in range(n)], gap=0.07)
+def moo(d=1.1):              # a cow: a low nasal note that rises and falls
+    n = int(d * SR); tt = t_(d); f = 150 + 45 * np.sin(np.pi * tt / d) ** 2 + 4 * np.sin(2 * np.pi * 5 * tt); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    return (bp(saw, 250, 700) + 0.5 * bp(saw, 900, 1700)) * np.sin(np.linspace(0, np.pi, n)) ** 0.6 * 1.1
+def jingle(n=4):             # a small bell on a baby: bright metallic tinkles
+    def one(f): dd = 0.22; return (np.sin(2 * np.pi * f * t_(dd)) + 0.5 * np.sin(2 * np.pi * f * 2.76 * t_(dd)) + 0.3 * np.sin(2 * np.pi * f * 5.4 * t_(dd))) * env(int(dd * SR), 0.001, 0.07)
+    return cat(*[one(RNG.uniform(2300, 2900)) * RNG.uniform(0.6, 1) for _ in range(n)], gap=-0.0) if False else np.concatenate([np.pad(one(RNG.uniform(2300, 2900)) * RNG.uniform(0.6, 1), (0, int(0.02 * SR))) for _ in range(n)])
+def bikebell(): return np.concatenate([(np.sin(2 * np.pi * 2100 * t_(0.3)) + 0.5 * np.sin(2 * np.pi * 3150 * t_(0.3))) * env(int(0.3 * SR), 0.001, 0.12), np.zeros(int(0.02 * SR)), (np.sin(2 * np.pi * 2100 * t_(0.5)) + 0.5 * np.sin(2 * np.pi * 3150 * t_(0.5))) * env(int(0.5 * SR), 0.001, 0.2)])   # ding-ding
+def cheer(d=1.8):            # a small crowd cheering: bright babble that swells
+    return (bp(noise(d), 500, 2600) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t_(d) + np.cumsum(RNG.standard_normal(int(d * SR))) * 0.01)) + 0.4 * bp(noise(d), 2600, 6000)) * np.sin(np.linspace(0, np.pi, int(d * SR))) ** 0.8
+SOUNDS = {'hic': hic, 'hicpop': hicpop, 'bighic': bighic, 'fizz': fizz, 'glug': glug, 'moo': moo, 'jingle': jingle, 'bikebell': bikebell, 'cheer': cheer, 'coo': coo, 'coos': coos, 'gull': gull, 'gulls': gulls, 'goose': goose, 'geese': geese, 'flaps': flaps, 'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,

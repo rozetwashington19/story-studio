@@ -1,0 +1,11 @@
+{
+ "13": ["Hold your breath!", 0.5, 0.1],
+ "16": ["Drink water upside down!", 0.5, 0.08],
+ "36": ["Sorry!", 0.6, 0.1],
+ "37": ["So sorry!", 0.62, 0.1],
+ "40": ["You look perfect.", 0.5, 0.1],
+ "41": ["Do you, Poppy?", 0.5, 0.1],
+ "42": ["And do you, Ollie?", 0.42, 0.1],
+ "48": ["I do.", 0.6, 0.1],
+ "54": ["You may kiss the bride.", 0.5, 0.08]
+}
