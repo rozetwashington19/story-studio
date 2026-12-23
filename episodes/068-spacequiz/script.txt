@@ -1,0 +1,44 @@
+{tense} What kind of space hero would you be? [pause]
+Your choice decides the power you unlock.
+You live on the moon.
+You're no hero. You just deliver pizza.
+Then one night, something crashes outside town,
+{tense} and a giant robot climbs out.
+He's hungry. And he eats rockets.
+And little Juno is eating ice cream, right in his way. [pause]
+{excited} So, what do you do?
+Option A: throw a moon rock at him.
+Option B: run and grab Juno.
+Option C: throw him a pizza.
+Option D: hide in a crater. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you throw a moon rock.
+It bonks off his head. He grabs for you.
+{tense} You scream, and throw up your hands.
+His arm stops. Then it pops right off.
+Then a leg. Then every bolt he's got.
+Now he's a pile of parts, and one confused head.
+{excited} You are Magnus. Magnet powers, unlocked! [pause]
+{tense} If you picked B, you run and grab Juno.
+His giant foot comes down on top of you.
+You shut your eyes and yell, "Go back!"
+And he does. One step back. Then another.
+Back into the crater. Back up into the sky.
+Even Juno's ice cream jumps back onto the cone.
+{excited} You are Rewind. Time powers, unlocked! [pause]
+If you picked C, you throw him a pizza.
+It sticks to his eye. He peels it off, and roars.
+{tense} You stomp your foot and yell, "Leave us alone!"
+The ground splits. Out sprays hot, melted cheese.
+The moon really is made of cheese. And it listens to you.
+One wave, and he's stuck up to his neck.
+{excited} You are Captain Cheddar. Cheese powers, unlocked! [pause]
+If you picked D, you hide in a crater.
+Something's glowing down there. A little green remote.
+{tense} The robot leans over you. You push every button.
+He stops. He spins. He does the moonwalk.
+You press the big one. He lifts you onto his shoulder.
+Now he delivers your pizzas, in ten seconds flat.
+{excited} You are Joystick. One giant robot, unlocked! [pause]
+So, which space hero did you get?
+Comment your letter! [pause]

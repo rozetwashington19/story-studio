@@ -1,0 +1,16 @@
+{"title": ["WHAT SPACE HERO", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "THROW A MOON ROCK", "card": 10, "path": [15, 21], "unlock": 21, "name": "MAGNUS", "power": "MAGNET POWERS UNLOCKED", "name_word": "Magnus", "power_word": "Magnet"},
+  {"text": "RUN AND GRAB JUNO", "card": 11, "path": [22, 28], "unlock": 28, "name": "REWIND", "power": "TIME POWERS UNLOCKED", "name_word": "Rewind", "power_word": "Time"},
+  {"text": "THROW HIM A PIZZA", "card": 12, "path": [29, 35], "unlock": 35, "name": "CAPTAIN CHEDDAR", "power": "CHEESE POWERS UNLOCKED", "name_word": "Captain", "power_word": "Cheese"},
+  {"text": "HIDE IN A CRATER", "card": 13, "path": [36, 42], "unlock": 42, "name": "JOYSTICK", "power": "GIANT ROBOT UNLOCKED", "name_word": "Joystick", "power_word": "giant"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"robot": "villain", "robot's": "villain", "space": "hero", "hero": "hero", "Juno": "hero", "Juno's": "hero", "Magnus": "hero", "Rewind": "hero", "Captain": "hero", "Cheddar": "hero", "Joystick": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "7": {"hungry": "villain", "eats": "villain", "rockets": "villain"}, "16": {"grabs": "villain"}, "18": {"stops": "A", "pops": "A"}, "19": {"leg": "A", "bolt": "A"}, "20": {"pile": "A", "parts": "A"}, "21": {"Magnet": "A", "powers": "A", "unlocked": "A"},
+  "23": {"foot": "villain"}, "24": {"Go": "B", "back": "B"}, "25": {"back": "B", "another": "B"}, "26": {"Back": "B", "back": "B"}, "27": {"ice": "B", "cream": "B", "jumps": "B"}, "28": {"Time": "B", "powers": "B", "unlocked": "B"},
+  "30": {"roars": "villain"}, "32": {"splits": "C", "cheese": "C", "melted": "C"}, "33": {"cheese": "C", "listens": "C"}, "34": {"wave": "C", "stuck": "C"}, "35": {"Cheese": "C", "powers": "C", "unlocked": "C"},
+  "37": {"glowing": "D", "green": "D", "remote": "D"}, "38": {"button": "D"}, "39": {"stops": "D", "spins": "D", "moonwalk": "D"}, "40": {"shoulder": "D"}, "41": {"pizzas": "D", "ten": "D", "seconds": "D"}, "42": {"giant": "D", "One": "D", "robot": "D", "unlocked": "D"}}}
