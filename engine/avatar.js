@@ -359,12 +359,12 @@ export function makeAvatar(o = {}) {
 }
 
 // pose in degrees; all optional
-const NO_BLINK = ['sleeping', 'sleepy', 'laugh', 'cry', 'wink', 'yawn', 'love', 'silly', 'yell', 'ko', 'dizzy', 'haha', 'terror', 'rage', 'blackeye',
+const NO_BLINK = ['bearhappy', 'bearsleep', 'bearroar', 'beareat', 'sleeping', 'sleepy', 'laugh', 'cry', 'wink', 'yawn', 'love', 'silly', 'yell', 'ko', 'dizzy', 'haha', 'terror', 'rage', 'blackeye',
   'cyclops', 'cheese', 'beam', 'weepy', 'sparkle', 'goofy', 'maniac',
   'whoa', 'bigmouth', 'beatup', 'bugeyes', 'wince', 'tinysmile',
   'zeye', 'zeyetalk', 'zeyelaugh', 'zeyemad', 'zeyeshock', 'zeyesad', 'zeyeflat', 'zeyebite', 'oneeye', 'oneeyetalk', 'goldgrin', 'goldgap', 'goldbite'];
 // faces whose mouth is already wide open (or is the whole joke): the talking flap would paint a small generic mouth over it, so they keep their own mouth while talking
-const NO_TALK = ['yell', 'rage', 'terror', 'gasp', 'haha', 'gleeful', 'stunned', 'evil', 'derp', 'cheese', 'cocky', 'beam', 'maniac', 'furious', 'scold', 'drool', 'goofy', 'cyclops',
+const NO_TALK = ['bearroar', 'bearhappy', 'beareat', 'bearsleep', 'yell', 'rage', 'terror', 'gasp', 'haha', 'gleeful', 'stunned', 'evil', 'derp', 'cheese', 'cocky', 'beam', 'maniac', 'furious', 'scold', 'drool', 'goofy', 'cyclops',
   'whoa', 'bigmouth', 'beatup', 'dopey', 'catface', 'sly', 'tinysmile',
   'zeyetalk', 'zeyelaugh', 'zeyemad', 'zeyeshock', 'zeyebite', 'oneeyetalk', 'goldgrin', 'goldgap', 'goldbite'];
 export function setPose(A, p = {}) {
