@@ -1,0 +1,32 @@
+{
+ "19": [
+  "I'd like to trade mine in.",
+  0.5,
+  0.06
+ ],
+ "21": [
+  "Sir. Clouds don't refill.",
+  0.5,
+  0.06
+ ],
+ "22": [
+  "He's nearly used up.",
+  0.5,
+  0.44
+ ],
+ "23": [
+  "He never rained on you.",
+  0.5,
+  0.06
+ ],
+ "30": [
+  "He has one rain left.",
+  0.5,
+  0.06
+ ],
+ "37": [
+  "Don't. Keep it.",
+  0.5,
+  0.06
+ ]
+}
