@@ -265,7 +265,18 @@ def jingle(n=4):             # a small bell on a baby: bright metallic tinkles
 def bikebell(): return np.concatenate([(np.sin(2 * np.pi * 2100 * t_(0.3)) + 0.5 * np.sin(2 * np.pi * 3150 * t_(0.3))) * env(int(0.3 * SR), 0.001, 0.12), np.zeros(int(0.02 * SR)), (np.sin(2 * np.pi * 2100 * t_(0.5)) + 0.5 * np.sin(2 * np.pi * 3150 * t_(0.5))) * env(int(0.5 * SR), 0.001, 0.2)])   # ding-ding
 def cheer(d=1.8):            # a small crowd cheering: bright babble that swells
     return (bp(noise(d), 500, 2600) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t_(d) + np.cumsum(RNG.standard_normal(int(d * SR))) * 0.01)) + 0.4 * bp(noise(d), 2600, 6000)) * np.sin(np.linspace(0, np.pi, int(d * SR))) ** 0.8
-SOUNDS = {'hic': hic, 'hicpop': hicpop, 'bighic': bighic, 'fizz': fizz, 'glug': glug, 'moo': moo, 'jingle': jingle, 'bikebell': bikebell, 'cheer': cheer, 'coo': coo, 'coos': coos, 'gull': gull, 'gulls': gulls, 'goose': goose, 'geese': geese, 'flaps': flaps, 'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+# Episode 071 (the goldfish who kept a boy): under the sea
+def undersea(d=3.0):         # underwater bed: a deep muffled wash with a slow swell (use at -7..-10, one cue per underwater shot)
+    n = lp(noise(d), 220, 4) * 1.6 + lp(noise(d), 90, 2) * 1.2; m = 0.7 + 0.3 * np.sin(2 * np.pi * 0.45 * t_(d)); return n * m * np.sin(np.linspace(0, np.pi, int(d * SR))) ** 0.35
+def bubbles(n=9):            # a little stream of bubbles: rising blips, irregular
+    out = np.zeros(int(1.3 * SR)); pos = 0.0
+    for i in range(n):
+        f0 = 380 + 520 * RNG.random(); dd = 0.05 + 0.04 * RNG.random(); b = sweep(f0, f0 * 1.9, dd, 0.7) * env(int(dd * SR), 0.004, 0.035) * (0.5 + 0.5 * RNG.random()); k = int(pos * SR); out[k:k + len(b)] += b[:len(out) - k]; pos += 0.06 + 0.1 * RNG.random()
+        if pos > 1.2: break
+    return out
+def meow(d=0.6):             # a person doing a cat: nasal, rises then falls
+    n = int(d * SR); tt = t_(d); f = 420 + 330 * np.sin(np.pi * (tt / d) ** 0.7) + 6 * np.sin(2 * np.pi * 6 * tt); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1; x = bp(saw, 600, 2600) + 0.4 * bp(saw, 2400, 3600); return x * np.sin(np.linspace(0, np.pi, n)) ** 0.6
+SOUNDS = {'undersea': undersea, 'bubbles': bubbles, 'meow': meow, 'hic': hic, 'hicpop': hicpop, 'bighic': bighic, 'fizz': fizz, 'glug': glug, 'moo': moo, 'jingle': jingle, 'bikebell': bikebell, 'cheer': cheer, 'coo': coo, 'coos': coos, 'gull': gull, 'gulls': gulls, 'goose': goose, 'geese': geese, 'flaps': flaps, 'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,
