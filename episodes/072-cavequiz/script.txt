@@ -1,0 +1,44 @@
+{tense} What kind of cave hero would you be? [pause]
+Your choice decides the power you unlock.
+You live in the Stone Age.
+You're no hunter. You just pick berries.
+Then one evening, the volcano rumbles,
+{tense} and a giant T-Rex stomps out of the jungle.
+He's hungry. And he's heading for your village.
+And little Pebble is painting a rock, right in his way. [pause]
+{excited} So, what do you do?
+Option A: throw your berries at him.
+Option B: run and grab Pebble.
+Option C: paint a bigger monster.
+Option D: hide in a hollow log. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you throw your berries.
+They splat on his nose. He sneezes them everywhere.
+{tense} He charges. You scream, and point at the ground.
+Every berry sprouts, and giant vines shoot up around him.
+They wrap his legs, his tail, his tiny little arms.
+Now he's upside down, with a flower on his nose.
+{excited} You are Bramble. Plant powers, unlocked! [pause]
+{tense} If you picked B, you run and grab Pebble.
+His giant jaws come down on top of you.
+You throw up your hand. And your arm keeps going.
+It stretches, and wraps around his mouth five times.
+Then you tie a bow. He can't even burp.
+Pebble pats his nose, and he walks home, embarrassed.
+{excited} You are Bungee. Stretch powers, unlocked! [pause]
+If you picked C, you paint a bigger monster.
+You grab Pebble's brush. You've never painted before.
+It looks like a potato with legs. The T-Rex laughs.
+{tense} Then the paint glows, and your potato climbs off the rock.
+It grows and grows, taller than the trees.
+One big wobbly kick, and the T-Rex is gone.
+{excited} You are Doodle. Drawing powers, unlocked! [pause]
+If you picked D, you hide in a hollow log.
+He sniffs it, then gives it a push.
+{tense} It starts to roll downhill, with you inside.
+You run. It rolls faster, and faster.
+It knocks him flat, and keeps on rolling.
+The whole village stares. They've never seen anything roll.
+{excited} You are Wheelie. The wheel, unlocked! [pause]
+So, which cave hero did you get?
+Comment your letter! [pause]

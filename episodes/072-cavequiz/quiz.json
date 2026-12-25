@@ -1,0 +1,17 @@
+{"title": ["WHAT CAVE HERO", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "THROW YOUR BERRIES", "card": 10, "path": [15, 21], "unlock": 21, "name": "BRAMBLE", "power": "PLANT POWERS UNLOCKED", "name_word": "Bramble", "power_word": "Plant"},
+  {"text": "RUN AND GRAB PEBBLE", "card": 11, "path": [22, 28], "unlock": 28, "name": "BUNGEE", "power": "STRETCH POWERS UNLOCKED", "name_word": "Bungee", "power_word": "Stretch"},
+  {"text": "PAINT A MONSTER", "card": 12, "path": [29, 35], "unlock": 35, "name": "DOODLE", "power": "DRAWING POWERS UNLOCKED", "name_word": "Doodle", "power_word": "Drawing"},
+  {"text": "HIDE IN A HOLLOW LOG", "card": 13, "path": [36, 42], "unlock": 42, "name": "WHEELIE", "power": "THE WHEEL UNLOCKED", "name_word": "Wheelie", "power_word": "wheel"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"T-Rex": "villain", "cave": "hero", "hero": "hero", "Pebble": "hero", "Pebble's": "hero", "Bramble": "hero", "Bungee": "hero", "Doodle": "hero", "Wheelie": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "5": {"volcano": "villain", "rumbles": "villain"}, "7": {"hungry": "villain"}, "16": {"roars": "villain", "sneezes": "villain"}, "17": {"charges": "villain"},
+  "18": {"sprouts": "A", "vines": "A", "Giant": "A"}, "19": {"wrap": "A"}, "20": {"upside": "A", "down": "A", "flower": "A"}, "21": {"Plant": "A", "powers": "A", "unlocked": "A"},
+  "23": {"jaws": "villain"}, "24": {"arm": "B", "keeps": "B", "going": "B"}, "25": {"stretches": "B", "wraps": "B", "Five": "B", "times": "B"}, "26": {"bow": "B"}, "28": {"Stretch": "B", "powers": "B", "unlocked": "B"},
+  "31": {"potato": "C", "laughs": "villain"}, "32": {"paint": "C", "glows": "C", "potato": "C"}, "33": {"grows": "C", "Taller": "C"}, "34": {"kick": "C", "gone": "C"}, "35": {"Drawing": "C", "powers": "C", "unlocked": "C"},
+  "37": {"sniffs": "villain", "push": "villain"}, "38": {"roll": "D", "Downhill": "D"}, "39": {"faster": "D"}, "40": {"flat": "D", "rolling": "D"}, "41": {"roll": "D"}, "42": {"wheel": "D", "The": "D", "unlocked": "D"}}}

@@ -250,3 +250,4 @@ export * from './sets68.js';
 export * from './sets69.js';
 export * from './sets70.js';
 export * from './sets71.js';
+export * from './sets72.js';
