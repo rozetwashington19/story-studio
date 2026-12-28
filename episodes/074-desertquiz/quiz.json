@@ -1,0 +1,17 @@
+{"title": ["WHAT DESERT HERO", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "THROW A SLIPPER", "card": 10, "path": [15, 21], "unlock": 21, "name": "DUNE", "power": "SAND POWERS UNLOCKED", "name_word": "Dune", "power_word": "Sand"},
+  {"text": "RUN AND GRAB SAMI", "card": 11, "path": [22, 28], "unlock": 28, "name": "DUSK", "power": "SHADOW POWERS UNLOCKED", "name_word": "Dusk", "power_word": "Shadow"},
+  {"text": "DANCE TO DISTRACT HIM", "card": 12, "path": [29, 35], "unlock": 35, "name": "BOOGIE", "power": "DANCE POWERS UNLOCKED", "name_word": "Boogie", "power_word": "Dance"},
+  {"text": "HIDE IN A CLAY JAR", "card": 13, "path": [36, 42], "unlock": 42, "name": "SIESTA", "power": "NAP POWERS UNLOCKED", "name_word": "Siesta", "power_word": "Nap"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"cobra": "villain", "fangs": "villain", "desert": "hero", "hero": "hero", "Sami": "hero", "Dune": "hero", "Dusk": "hero", "Boogie": "hero", "Siesta": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "5": {"dunes": "villain", "shake": "villain"}, "7": {"hungry": "villain"}, "16": {"bonks": "A", "not": "villain", "happy": "villain"}, "17": {"strikes": "villain"},
+  "18": {"desert": "A", "rises": "A"}, "19": {"giant": "A", "sand": "A", "hand": "A"}, "20": {"bow": "A", "shoelace": "A"}, "21": {"Sand": "A", "powers": "A", "unlocked": "A"},
+  "24": {"shadow": "B", "huge": "B"}, "25": {"stands": "B", "right": "B", "up": "B"}, "26": {"shadow": "B", "round": "B"}, "27": {"shadow": "B", "follows": "B"}, "28": {"Shadow": "B", "powers": "B", "unlocked": "B"},
+  "30": {"chicken": "C"}, "32": {"feet": "C", "glow": "C", "sway": "C"}, "33": {"camels": "C", "guards": "C", "whole": "C", "city": "C"}, "34": {"dances": "C"}, "35": {"Dance": "C", "powers": "C", "unlocked": "C"},
+  "37": {"doze": "D", "off": "D"}, "38": {"sniffs": "villain", "shakes": "villain"}, "39": {"biggest": "D", "yawn": "D"}, "40": {"yawns": "D"}, "41": {"snores": "D", "kitten": "D"}, "42": {"Nap": "D", "powers": "D", "unlocked": "D"}}}

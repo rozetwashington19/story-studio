@@ -1,0 +1,44 @@
+{tense} What kind of desert hero would you be? [pause]
+Your choice decides the power you unlock.
+You live in the desert city of Zahara.
+You're no snake charmer, you just sell slippers.
+Then one evening, the dunes start to shake,
+{tense} and a giant cobra rises out of the sand.
+He's hungry, and he's heading for your city.
+And little Sami is building a sandcastle, right in his way. [pause]
+{excited} So, what do you do?
+Option A: throw a slipper at him.
+Option B: run and grab Sami.
+Option C: dance to distract him.
+Option D: hide in a clay jar. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you throw a slipper.
+It bonks his nose, and he is not happy.
+{tense} He strikes, you scream, and throw up your hands,
+and the whole desert rises with them.
+A giant sand hand grabs his tail,
+and ties him in a bow, like a shoelace.
+{excited} You are Dune. Sand powers, unlocked! [pause]
+{tense} If you picked B, you run and grab Sami.
+His giant fangs come down on you.
+But the sun is low, and your shadow is huge,
+and it stands right up.
+It grabs his shadow, and swings it round and round,
+and where his shadow goes, he follows.
+{excited} You are Dusk. Shadow powers, unlocked! [pause]
+If you picked C, you dance to distract him.
+You dance like a chicken on hot sand.
+The cobra stares, and Sami covers his eyes.
+{tense} Then your feet glow, and the cobra starts to sway,
+then the camels, the guards, the whole city.
+He dances all the way home, and can't stop.
+{excited} You are Boogie. Dance powers, unlocked! [pause]
+If you picked D, you hide in a clay jar.
+It's warm in there, and you doze off.
+{tense} He sniffs the jar, and shakes you out,
+and you let out the biggest yawn of your life.
+He yawns too, and so does the whole city.
+He curls up at the gate, and snores like a kitten.
+{excited} You are Siesta. Nap powers, unlocked! [pause]
+So, which desert hero did you get?
+Comment your letter! [pause]

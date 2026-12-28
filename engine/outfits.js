@@ -5,7 +5,7 @@
 //        crown · circlet {col, gem} · chefhat · knighthelm {col, plume} (open-face) · wizardhat · elfhat {col, trim, bell, ears, skin} (hides hair; pointy ears) · santahat · cowboyhat · piratehat · bandana · goggles (on the forehead) · glasses · sunglasses · bow · headphones · earmuffs {col} · antennae · hood
 //  body: backpack · cape · scarf · vest · apron · belt · badge {col} · armor · overalls · labcoat · tie · bowtie · sash · satchel · lifevest · jetpack
 //  limbs: gloves · boots · wristband · kneepads · skates {col, wheel} (roller skates)
-//  whole body: bandages {col, torso, arms, legs, head, loose} (mummy wraps; the face band stays free) · nemes {col, gold} (pharaoh's striped headcloth)
+//  whole body: bandages {col, torso, arms, legs, head, loose} (mummy wraps; the face band stays free) · nemes {col, gold} (pharaoh's striped headcloth) · turban {col, gem, feather} (wrapped cloth turban with a jewel; hides hair)
 // sunglasses {up: true} = pushed up on the head, {frame} = coloured frame
 // Shirt styles (fabricTex): plain hoodie shirt blazer tee + stripes plaid jacket overalls sweater uniform spacesuit knight hawaiian flamingo (faded flamingo print) polo (staff polo).
 import * as THREE from 'three';
@@ -125,6 +125,11 @@ const ITEMS = {
       add(A.headMesh, new THREE.CylinderGeometry(0.665, 0.64, 0.3, 28), m2, [0, -0.5, 0]); add(A.headMesh, new THREE.CylinderGeometry(0.67, 0.67, 0.11, 28, 1, false, 2.2, 2.6), m2, [0, 0.32, 0], [0.0, 0, 0.16]); }
     if (loose) { if (arms) add(A.armR, new THREE.BoxGeometry(0.24, 0.9, 0.04), m2, [0.25, -1.75, 0.56], [0.12, 0, 0.1]); if (head) add(A.headMesh, new THREE.BoxGeometry(0.2, 0.75, 0.04), m2, [-0.3, -0.05, -0.7], [-0.25, 0, 0.12]); if (legs) add(A.legL, new THREE.BoxGeometry(0.22, 0.6, 0.04), m2, [0.56, -1.4, 0.1], [0, 1.57, 0.1]); } },
   // pharaoh's striped headcloth (episode 038): cap + two lappets falling onto the chest + a gold brow band with a little cobra
+  // turban {col, gem, feather}: a wrapped cloth turban with a front jewel (episode 074); hides hair
+  turban: (A, { col = 0xf0e6d0, gem = 0x2ac8c0, feather = null }) => { const m = M(col, { roughness: 0.9 }), d = M(shade(col, 0.82), { roughness: 0.9 }); const b = add(A.headMesh, new THREE.SphereGeometry(0.74, 24, 14), m, [0, 0.66, -0.02]); b.scale.set(1.06, 0.6, 1.06);
+    for (const [y, rx, rz, r] of [[0.52, 0.16, 0.1, 0.7], [0.68, -0.14, -0.16, 0.66], [0.84, 0.2, 0.2, 0.52]]) add(A.headMesh, new THREE.TorusGeometry(r, 0.13, 8, 28), d, [0, y, -0.02], [Math.PI / 2 + rx, rz, 0]);
+    add(A.headMesh, new THREE.SphereGeometry(0.3, 12, 10), m, [0, 1.06, -0.05]); add(A.headMesh, new THREE.SphereGeometry(0.13, 12, 10), M(gem, { roughness: 0.2, metalness: 0.4, emissive: gem, emissiveIntensity: 0.35 }), [0, 0.66, 0.78]); add(A.headMesh, new THREE.TorusGeometry(0.15, 0.04, 6, 14), M(0xf2c030, { metalness: 0.7, roughness: 0.3 }), [0, 0.66, 0.77]);
+    if (feather) add(A.headMesh, new THREE.ConeGeometry(0.12, 0.7, 6), M(feather), [0, 1.1, 0.7], [0.3, 0, 0]); },
   nemes: (A, { col = 0x2a5ad0, gold = 0xe8b830 }) => { const m = nemesMat(col, gold), g = M(gold, { metalness: 0.7, roughness: 0.35 });
     add(A.headMesh, new THREE.CylinderGeometry(0.69, 0.74, 0.5, 28), m, [0, 0.47, -0.02]); add(A.headMesh, new THREE.CylinderGeometry(0.5, 0.69, 0.14, 28), m, [0, 0.78, -0.02]);
     add(A.headMesh, rb(1.7, 1.5, 0.5, 0.12), m, [0, -0.1, -0.55]); for (const s of [-1, 1]) { add(A.headMesh, rb(0.42, 1.75, 0.5, 0.1), m, [s * 0.83, -0.42, 0.08]); add(A.headMesh, rb(0.5, 0.8, 0.28, 0.08), m, [s * 0.66, -1.3, 0.52]); }
@@ -155,7 +160,7 @@ function accItem(n) { return (A, { col } = {}) => { const M_ = ACC_MODELS[n], k 
   const mat = accMats[k] || (accMats[k] = new THREE.MeshStandardMaterial({ map: M_.map, color: M_.tint ? (col ?? 0xffffff) : 0xffffff, roughness: 0.4, metalness: 0.1, side: THREE.DoubleSide }));
   const parent = M_.attach === 'body' ? A.body : A.headMesh; const m = new THREE.Mesh(M_.geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m);
   if (M_.olGeo) m.add(new THREE.Mesh(M_.olGeo, OUTLINE_MAT)); if (M_.fxGeo) m.add(new THREE.Mesh(M_.fxGeo, M_.fxMat)); }; }
-const HIDES_HAIR = ['beanie', 'helmet', 'hardhat', 'bandana', 'hood', 'knighthelm', 'bandages', 'nemes', 'elfhat', 'santahat'];   // these sit tight on the head: hair would poke through ({ hair: true } keeps it)
+const HIDES_HAIR = ['beanie', 'helmet', 'hardhat', 'bandana', 'hood', 'knighthelm', 'bandages', 'nemes', 'elfhat', 'santahat', 'turban'];   // these sit tight on the head: hair would poke through ({ hair: true } keeps it)
 export function outfit(A, items = []) {
   for (const it of items) { const [n, o] = Array.isArray(it) ? it : [it, {}]; const f = ITEMS[n] || (ACC_MODELS[n] && accItem(n)); if (!f) { console.warn('unknown outfit item', n); continue; }
     if (HIDES_HAIR.includes(n) && A.hairMesh && !(o && o.hair)) A.hairMesh.visible = false;
