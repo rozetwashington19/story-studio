@@ -1,0 +1,44 @@
+{tense} What kind of sky hero would you be? [pause]
+Your choice decides the power you unlock.
+You live on the floating island of Highwind.
+You're no sky knight, you just deliver the mail.
+Then one evening, the clouds start to shake,
+{tense} and a giant sky whale rises out of them.
+He's hungry, and he swallows islands whole.
+And little Tibby is fishing off the edge, right in his way. [pause]
+{excited} So, what do you do?
+Option A: throw the mail at him.
+Option B: run and grab Tibby.
+Option C: tickle him with a feather.
+Option D: hide in the mail balloon. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you throw the mail.
+One parcel bounces off his eye, and now he's mad.
+{tense} He opens his mouth, you scream, and throw up your hands,
+and a rainbow shoots right out of them.
+It scoops him up, like a slide,
+and he slides right over the horizon.
+{excited} You are Prism. Rainbow powers, unlocked! [pause]
+{tense} If you picked B, you run and grab Tibby.
+The edge crumbles, and you both fall.
+But you land on a cloud, and it holds,
+you squeeze it, and it squishes like clay.
+So you roll up the biggest fist in the sky,
+and bop his nose, and he swims home crying.
+{excited} You are Nimbus. Cloud powers, unlocked! [pause]
+If you picked C, you tickle him with a feather.
+You climb the windmill, and tickle his giant nose.
+He snorts, he wiggles, and Tibby covers her eyes.
+{tense} Then your finger glows, and he laughs so hard,
+he coughs up three islands, a lighthouse, and a cow.
+He rolls away across the sky, still giggling.
+{excited} You are Giggles. Tickle powers, unlocked! [pause]
+If you picked D, you hide in the mail balloon.
+The rope snaps, and you float right into his mouth.
+{tense} Gulp, it's dark, you gasp, and you can't stop,
+and you puff up, round as a balloon.
+So does he, the whole whale goes round,
+and he floats away, squeaking, like a lost balloon.
+{excited} You are Puff. Balloon powers, unlocked! [pause]
+So, which sky hero did you get?
+Comment your letter! [pause]

@@ -1,0 +1,17 @@
+{"title": ["WHAT SKY HERO", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "THROW THE MAIL", "card": 10, "path": [15, 21], "unlock": 21, "name": "PRISM", "power": "RAINBOW POWERS UNLOCKED", "name_word": "Prism", "power_word": "Rainbow"},
+  {"text": "RUN AND GRAB TIBBY", "card": 11, "path": [22, 28], "unlock": 28, "name": "NIMBUS", "power": "CLOUD POWERS UNLOCKED", "name_word": "Nimbus", "power_word": "Cloud"},
+  {"text": "TICKLE HIM WITH A FEATHER", "card": 12, "path": [29, 35], "unlock": 35, "name": "GIGGLES", "power": "TICKLE POWERS UNLOCKED", "name_word": "Giggles", "power_word": "Tickle"},
+  {"text": "HIDE IN THE MAIL BALLOON", "card": 13, "path": [36, 42], "unlock": 42, "name": "PUFF", "power": "BALLOON POWERS UNLOCKED", "name_word": "Puff", "power_word": "Balloon"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"whale": "villain", "sky": "hero", "hero": "hero", "Tibby": "hero", "Prism": "hero", "Nimbus": "hero", "Giggles": "hero", "Puff": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "5": {"clouds": "villain", "shake": "villain"}, "7": {"hungry": "villain", "swallows": "villain"}, "16": {"parcel": "A", "mad": "villain"}, "17": {"mouth": "villain"},
+  "18": {"rainbow": "A", "shoots": "A"}, "19": {"scoops": "A", "slide": "A"}, "20": {"slides": "A", "horizon": "A"}, "21": {"Rainbow": "A", "powers": "A", "unlocked": "A"},
+  "23": {"crumbles": "villain", "fall": "villain"}, "24": {"cloud": "B", "holds": "B"}, "25": {"squishes": "B", "clay": "B"}, "26": {"biggest": "B", "fist": "B"}, "27": {"bop": "B", "crying": "B"}, "28": {"Cloud": "B", "powers": "B", "unlocked": "B"},
+  "30": {"tickle": "C", "nose": "C"}, "31": {"snorts": "C", "wiggles": "C"}, "32": {"finger": "C", "glows": "C", "laughs": "C"}, "33": {"islands": "C", "lighthouse": "C", "cow": "C"}, "34": {"giggling": "C"}, "35": {"Tickle": "C", "powers": "C", "unlocked": "C"},
+  "37": {"snaps": "villain", "mouth": "villain"}, "38": {"Gulp": "villain", "dark": "villain"}, "39": {"puff": "D", "round": "D", "balloon": "D"}, "40": {"round": "D"}, "41": {"floats": "D", "squeaking": "D", "balloon": "D"}, "42": {"Balloon": "D", "powers": "D", "unlocked": "D"}}}
