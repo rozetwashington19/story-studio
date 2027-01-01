@@ -1,0 +1,44 @@
+{tense} What kind of fairy would you be? [pause]
+Your choice decides the power you unlock.
+You live in the mushroom village of Dewdrop Hollow.
+You're no fairy guard, you just polish the dewdrops.
+Then one evening, the grass starts to shake,
+{tense} and a giant toad hops out of it.
+He's hungry, and he eats villages for dinner.
+And little Pim is chasing a ladybug, right in his way. [pause]
+{excited} So, what do you do?
+Option A: throw an acorn at him.
+Option B: run and grab Pim.
+Option C: poke the beehive.
+Option D: hide under a mushroom. [pause]
+{excited} Pick one! You have five seconds. [hold 5.3]
+{excited} If you picked A, you throw an acorn.
+It bounces off his nose, and now he's mad.
+{tense} His tongue shoots out, and reels you in,
+you shut your eyes, and smack, you kiss his nose.
+Hearts pour out of your hands, he turns bright pink,
+and now he follows you home, carrying your bucket.
+{excited} You are Lovebug. Love powers, unlocked! [pause]
+{tense} If you picked B, you run and grab Pim.
+He hops after you, every hop shakes the ground.
+You trip, he opens wide, you get the hiccups,
+and out pops a bubble, big as a house.
+It swallows him, and lifts him over the treetops,
+and Pim pops the little ones, all the way home.
+{excited} You are Fizz. Bubble powers, unlocked! [pause]
+If you picked C, you poke the beehive.
+The bees chase you, not him.
+The hive lands on your head, honey runs down your arms,
+{tense} his tongue shoots out, and sticks to your hand,
+so you wrap it round a mushroom, three times,
+and he sits there, stuck, and very sorry.
+{excited} You are Buzz. Honey powers, unlocked! [pause]
+If you picked D, you hide under a mushroom.
+He leaps, and lands right on top of it.
+{tense} It squishes flat, you gasp, and then, boing,
+it springs back, and shoots him past the clouds.
+You crawl out, all green dust, take one step,
+and bounce higher than the houses, you can't stop.
+{excited} You are Boing. Bounce powers, unlocked! [pause]
+So, which fairy did you get?
+Comment your letter! [pause]

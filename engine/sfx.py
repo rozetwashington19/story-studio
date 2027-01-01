@@ -166,6 +166,11 @@ def flock(d=2.4, n=22):       # a whole room of ducks: quacks at random times an
     for _ in range(n):
         q = quack(RNG.uniform(430, 700), RNG.uniform(0.12, 0.2)) * RNG.uniform(0.35, 0.9); i = RNG.integers(0, len(out) - len(q)); out[i:i + len(q)] += q
     return out * np.minimum(1, np.minimum(t_(d) / 0.15, (d - t_(d)) / 0.3))
+# Episode 082 (the giant toad): a throaty croak and a two-note "rib-bit"
+def croak(d=0.3, f0=105):
+    n = int(d * SR); tt = t_(d)[:n]; f = np.linspace(f0 * 1.1, f0 * 0.85, n); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    x = bp(saw, 300, 900) + 0.6 * bp(saw, 1100, 2200) + 0.5 * lp(saw, 220); return x * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 36 * tt))) * env(n, 0.015, d * 0.5, 3.0)
+def ribbit(): return cat(croak(0.13, 150) * 0.8, croak(0.32, 105), gap=0.04)
 # Episode 034 (the ghost taxi): car + marching-band sounds
 def honk(d=0.42):      # old cab horn: two reedy notes at once
     tt = t_(d); x = sum(np.sign(np.sin(2 * np.pi * f * tt)) * 0.5 + np.sin(2 * np.pi * f * tt) * 0.5 for f in (370, 466)); return lp(x, 2200) * 0.5 * np.minimum(1, np.minimum(tt / 0.015, (d - tt) / 0.05))
@@ -278,7 +283,7 @@ def meow(d=0.6):             # a person doing a cat: nasal, rises then falls
     n = int(d * SR); tt = t_(d); f = 420 + 330 * np.sin(np.pi * (tt / d) ** 0.7) + 6 * np.sin(2 * np.pi * 6 * tt); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1; x = bp(saw, 600, 2600) + 0.4 * bp(saw, 2400, 3600); return x * np.sin(np.linspace(0, np.pi, n)) ** 0.6
 def peawhistle(d=0.34):    # a lifeguard's pea whistle: a bright trilled tone + breath (episode 080)
     tt = t_(d); f = 2850 + 140 * np.sin(2 * np.pi * 42 * tt); x = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.7 + 0.3 * np.sin(2 * np.pi * 42 * tt)) + 0.2 * bp(noise(d), 2200, 6500); return 0.7 * x * np.sin(np.linspace(0, np.pi, len(tt))) ** 0.35
-SOUNDS = {'peawhistle': peawhistle, 'undersea': undersea, 'bubbles': bubbles, 'meow': meow, 'hic': hic, 'hicpop': hicpop, 'bighic': bighic, 'fizz': fizz, 'glug': glug, 'moo': moo, 'jingle': jingle, 'bikebell': bikebell, 'cheer': cheer, 'coo': coo, 'coos': coos, 'gull': gull, 'gulls': gulls, 'goose': goose, 'geese': geese, 'flaps': flaps, 'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
+SOUNDS = {'croak': croak, 'ribbit': ribbit, 'peawhistle': peawhistle, 'undersea': undersea, 'bubbles': bubbles, 'meow': meow, 'hic': hic, 'hicpop': hicpop, 'bighic': bighic, 'fizz': fizz, 'glug': glug, 'moo': moo, 'jingle': jingle, 'bikebell': bikebell, 'cheer': cheer, 'coo': coo, 'coos': coos, 'gull': gull, 'gulls': gulls, 'goose': goose, 'geese': geese, 'flaps': flaps, 'bleat': bleat, 'bleats': bleats, 'warhorn': warhorn, 'growl': growl, 'yelp': yelp, 'whimper': whimper, 'crow': crow, 'munch': munch, 'inflate': inflate, 'squeak': squeak, 'bigpop': bigpop, 'raspberry': raspberry, 'bark': bark, 'pop': pop, 'boing': boing, 'whoosh': whoosh, 'swoosh_up': swoosh_up, 'snap': snap, 'twang': twang, 'chime': chime, 'sparkle': sparkle,
           'glow': glow, 'step': step, 'steps': steps, 'thud': thud, 'knock': knock, 'chirp': chirp, 'flap': flap, 'drip': drip, 'buzz': buzz,
           'tap': tap, 'typing': typing, 'ding': ding, 'rustle': rustle, 'wind': wind, 'gasp': gasp, 'zip': zip_, 'tada': tada,
           'rain': rain, 'thunder': thunder, 'coins': coins, 'scribble': scribble, 'creak': creak, 'rewind': rewind, 'impact': impact,

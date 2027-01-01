@@ -1,0 +1,17 @@
+{"title": ["WHAT FAIRY", "WOULD YOU BE?"],
+ "ask": {"line": 9, "text": ["WHAT DO", "YOU DO?"]},
+ "options": [
+  {"text": "THROW AN ACORN", "card": 10, "path": [15, 21], "unlock": 21, "name": "LOVEBUG", "power": "LOVE POWERS UNLOCKED", "name_word": "Lovebug", "power_word": "Love"},
+  {"text": "RUN AND GRAB PIM", "card": 11, "path": [22, 28], "unlock": 28, "name": "FIZZ", "power": "BUBBLE POWERS UNLOCKED", "name_word": "Fizz", "power_word": "Bubble"},
+  {"text": "POKE THE BEEHIVE", "card": 12, "path": [29, 35], "unlock": 35, "name": "BUZZ", "power": "HONEY POWERS UNLOCKED", "name_word": "Buzz", "power_word": "Honey"},
+  {"text": "HIDE UNDER A MUSHROOM", "card": 13, "path": [36, 42], "unlock": 42, "name": "BOING", "power": "BOUNCE POWERS UNLOCKED", "name_word": "Boing", "power_word": "Bounce"}],
+ "pick": {"line": 14, "count": 5},
+ "end": {"line": 43, "text": ["WHICH ONE", "DID YOU GET?"]},
+ "comment": {"line": 44, "text": ["COMMENT", "YOUR LETTER!"]},
+ "colors": {"toad": "villain", "fairy": "hero", "Pim": "hero", "Lovebug": "hero", "Fizz": "hero", "Buzz": "hero", "Boing": "hero"},
+ "line_colors": {"10": {"A": "A"}, "11": {"B": "B"}, "12": {"C": "C"}, "13": {"D": "D"}, "15": {"A": "A"}, "22": {"B": "B"}, "29": {"C": "C"}, "36": {"D": "D"},
+  "5": {"grass": "villain", "shake": "villain"}, "7": {"hungry": "villain", "eats": "villain", "villages": "villain"}, "16": {"bounces": "A", "mad": "villain"}, "17": {"tongue": "villain", "reels": "villain"},
+  "18": {"smack": "A", "kiss": "A"}, "19": {"Hearts": "A", "bright": "A", "pink": "A"}, "20": {"follows": "A", "bucket": "A"}, "21": {"Love": "A", "powers": "A", "unlocked": "A"},
+  "23": {"hops": "villain", "shakes": "villain"}, "24": {"trip": "villain", "wide": "villain", "hiccups": "B"}, "25": {"bubble": "B", "big": "B", "house": "B"}, "26": {"swallows": "B", "lifts": "B", "treetops": "B"}, "27": {"pops": "B"}, "28": {"Bubble": "B", "powers": "B", "unlocked": "B"},
+  "30": {"bees": "villain", "chase": "villain"}, "31": {"hive": "C", "honey": "C"}, "32": {"tongue": "villain", "sticks": "C"}, "33": {"wrap": "C", "mushroom": "C", "three": "C", "times": "C"}, "34": {"stuck": "C", "sorry": "C"}, "35": {"Honey": "C", "powers": "C", "unlocked": "C"},
+  "37": {"leaps": "villain", "lands": "villain"}, "38": {"squishes": "villain", "flat": "villain", "boing": "D"}, "39": {"springs": "D", "shoots": "D", "clouds": "D"}, "40": {"green": "D", "dust": "D"}, "41": {"bounce": "D", "higher": "D", "houses": "D"}, "42": {"Bounce": "D", "powers": "D", "unlocked": "D"}}}
